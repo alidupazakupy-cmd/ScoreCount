@@ -1,11 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-   <title>ScoreCount</title>
-  <link rel="icon" type="image/png" href="favicon.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ScoreCount</title>
+<title>Scoreboard – voting simulator</title>
 <style>
 :root{--bg:#f4f2f8;--surface:#fff;--ink:#1b1530;--muted:#6b6483;--line:#d9d3e8;--c1:#e6007e;--c2:#00a6d6;--on:#fff;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -98,14 +96,19 @@ td.self{background:var(--gs,#4b2a8a)}
 .orow .q.no{color:var(--muted);border:1px solid var(--line)}
 .orow.drw{grid-template-columns:34px 1fr}
 .drw-h{margin:0 0 8px;font-size:1rem;color:var(--c1)}
+.panel{position:relative}
+.ctog{position:absolute;top:8px;right:8px;width:34px;height:34px;padding:0;border:1px solid var(--line);background:var(--surface);border-radius:8px;font-size:1rem;line-height:1;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.panel.collapsed>.ctog{transform:rotate(-90deg)}
+#setup>.panel.cpan>h2.chd{cursor:pointer;padding-right:42px;user-select:none}
+#setup>.panel.collapsed{display:inline-block;vertical-align:top;margin:0 10px 10px 0!important;padding:10px 54px 10px 14px;min-height:54px;cursor:pointer}
+#setup>.panel.collapsed>h2.chd{margin:0;line-height:34px;padding-right:0}
+#setup>.panel.collapsed>*:not(.chd):not(.ctog){display:none!important}
 .hide{display:none}
 .vchk{display:inline-flex;align-items:center;gap:4px;margin:0 12px 6px 0;color:var(--ink);font-size:.9rem}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1 id="ttl">ScoreCount</h1>
-  <p class="sub">Eurovision-style voting simulator: jury votes first, then the televote.</p>
 
   <div id="setup">
     <div class="panel">
@@ -139,9 +142,14 @@ td.self{background:var(--gs,#4b2a8a)}
 
     <div class="panel">
       <h2>Voting grids</h2>
+      <div class="btns pgb" id="pgtabsA" style="margin:0 0 8px"></div>
+      <div class="btns" style="margin:0 0 8px;align-items:center"><input type="text" id="pgname" maxlength="24" aria-label="Page name" style="max-width:200px"><button class="btn" id="pgadd" type="button">+ Page</button><button class="btn" id="pgdel" type="button">Delete page</button></div>
       <div class="btns" id="gtabs" style="margin:0 0 8px"></div>
       <div class="btns" style="margin:0 0 12px;align-items:center"><input type="text" id="gname" maxlength="24" aria-label="Grid name" style="max-width:200px"><button class="btn" id="gadd" type="button">+ Jury grid</button><button class="btn" id="gaddt" type="button">+ Televote</button><button class="btn" id="gdel" type="button">Delete grid</button></div>
       <p class="hint" style="margin:0 0 10px">A televote tab works exactly like a jury grid (its own voters and scale), but in “Combined” its voters are hidden and only the televote result is shown next to the full jury grid. In a new televote tab nobody votes yet: add voters below.</p>
+      <div id="poolBox" style="margin:0 0 14px"><label>Who takes part in this page (untick a country that is not in this semi-final: it disappears from the grid, votes and odds; tick it to bring it back)</label>
+      <div class="btns" style="margin:0 0 8px"><button class="btn" id="poolall" type="button">Select all</button></div>
+      <div id="poolList" style="margin-bottom:4px"></div><p class="hint" id="poolmsg" style="margin:4px 0 0"></p></div>
       <div id="juryEdit"><label>Who votes in this grid (untick a participant to stop them voting; they can still receive points)</label>
       <div class="btns" style="margin:0 0 8px"><button class="btn" id="vall" type="button">Select all</button><button class="btn" id="vnone" type="button">Unselect all</button></div>
       <div id="vparts" style="margin-bottom:6px"></div>
@@ -152,11 +160,15 @@ td.self{background:var(--gs,#4b2a8a)}
       <select id="voter"></select>
       <div id="slots" style="margin-top:10px"></div>
       <p class="hint">Picking an entry that already received points from this voter swaps the two.</p></div>
+      <div class="btns"><button class="btn main" id="saveV" type="button">Save votes</button><button class="btn" id="rand" type="button">Randomize jury votes</button><button class="btn" id="clr" type="button">Clear jury votes</button></div>
     </div>
-    <div class="btns"><button class="btn main" id="saveV" type="button">Save votes</button><button class="btn main" id="start" type="button">Start voting</button><button class="btn" id="rand" type="button">Randomize jury votes</button><button class="btn" id="clr" type="button">Clear jury votes</button></div>
-    <div class="btns"><button class="btn" id="dlProj" type="button">Save project (.json)</button><button class="btn" id="upBtn" type="button">Upload JSON</button><input type="file" id="ldProj" accept=".json,application/json,text/plain" hidden></div>
-    <div class="panel" style="margin-top:10px"><label for="pasteJ">…or paste project JSON here (you can also drop a .json file on this box)</label><textarea id="pasteJ" style="min-height:90px" placeholder="{ ... }"></textarea><div class="btns"><button class="btn" id="pasteBtn" type="button">Load pasted JSON</button></div><p class="hint" id="lmsg"></p></div>
+    <div class="panel">
+      <h2>Save project</h2>
+      <div class="btns"><button class="btn" id="dlProj" type="button">Save project (.json)</button><button class="btn" id="upBtn" type="button">Upload JSON</button><input type="file" id="ldProj" accept=".json,application/json,text/plain" hidden></div>
+      <div style="margin-top:10px"><label for="pasteJ">…or paste project JSON here (you can also drop a .json file on this box)</label><textarea id="pasteJ" style="min-height:90px" placeholder="{ ... }"></textarea><div class="btns"><button class="btn" id="pasteBtn" type="button">Load pasted JSON</button></div><p class="hint" id="lmsg"></p></div>
+    </div>
     <div class="panel hide" id="gridPanel" style="margin-top:14px"><h2>Voting grid</h2>
+<div class="btns pgb" id="pgtabsB" style="margin:0 0 10px"></div>
 <div class="btns" id="gtabs2" style="margin:0 0 12px"></div>
 <div class="btns" style="margin:0 0 12px;align-items:end"><div><label for="gl">Lines</label><input type="color" id="gl"></div><div><label for="gh">Header</label><input type="color" id="gh"></div><div><label for="gb">Background</label><input type="color" id="gb"></div><div><label for="gs">Own country</label><input type="color" id="gs"></div><label class="btn" id="gimg" style="position:relative;display:inline-block;cursor:pointer;overflow:hidden">Colors from image<input type="file" id="gimgf" accept="image/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label><button class="btn" id="gpaste" type="button">Paste image</button><span id="gimgm" class="hint" style="align-self:center;margin:0"></span><button class="btn" id="gres" type="button">Default colors</button><button class="btn" id="gpng" type="button">Download PNG</button></div>
 <div class="gridw" id="grid"></div></div>
@@ -169,9 +181,6 @@ td.self{background:var(--gs,#4b2a8a)}
       <p class="hint" style="margin:0 0 8px">Tick the countries that belong in this list. Next to each flag type your ratings from 0 to 10 separated by commas – the average is calculated from them. When every ticked country is filled in, the percentages appear. Semi-final: chance to qualify, scaled so all countries together add up to Q × 100% (e.g. 10 qualifiers = 1000%). Grand final: winner odds inflated with a softmax of the averages (k adjustable; the better averages get disproportionately more), always adds up to 100%.</p>
       <div id="oin"></div>
       <h2 style="margin-top:14px">Result</h2><div id="ores"></div>
-      <div id="odw" class="hide"><h2 style="margin-top:18px">Discord output</h2>
-      <div class="btns" style="margin:0 0 8px;align-items:end"><div><label for="ohost">Host emoji code</label><input type="text" id="ohost" style="width:170px"></div><div><label for="oping">Role ping</label><input type="text" id="oping" style="width:260px"></div><button class="btn main" id="ocopy" type="button">Copy text</button></div>
-      <textarea id="odtxt" readonly style="min-height:300px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem"></textarea></div>
       <h2 style="margin-top:18px">Random results</h2>
       <p class="hint" style="margin:0 0 8px">Generates points for every ticked country from its odds. The more deviation, the more the points can differ from the odds (upsets, swapped places). 0% = points follow the odds exactly. Works once all ratings are filled in.</p>
       <div class="btns" style="margin:0 0 10px;align-items:end"><div><label for="opp">Points per 1% of odds</label><input type="number" id="opp" min="0" step="any" style="width:140px"></div><div><label for="odev">Deviation from odds (%)</label><input type="number" id="odev" min="0" max="100" step="any" style="width:140px"></div><button class="btn main" id="ogen" type="button">Generate results</button><button class="btn" id="ocl" type="button">Clear</button></div>
@@ -187,30 +196,16 @@ td.self{background:var(--gs,#4b2a8a)}
     </div>
   </div>
 
-  <div id="show" class="hide">
-    <div class="status"><strong id="stat"></strong><span id="cnt" class="hint"></span></div>
-    <div class="bar"><i id="prog"></i></div>
-    <div class="btns" style="margin:0 0 14px">
-      <button class="btn main" id="next" type="button">Next point</button>
-      <button class="btn" id="country" type="button">Whole vote</button>
-      <button class="btn" id="auto" type="button">Auto</button>
-      <button class="btn" id="back" type="button">Back to settings</button>
-      <button class="btn" id="spng" type="button">Download PNG</button>
-    </div>
-    <div id="win" class="win hide"></div>
-    <div class="head"><span>#</span><span>Country</span><span>Jury</span><span>Tele</span><span>Total</span></div>
-    <div id="board"></div>
-  </div>
 </div>
 <div id="pngView" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.85);overflow:auto;padding:16px;z-index:50"><div style="max-width:1500px;margin:0 auto"><p style="color:#fff;margin:0 0 10px">Right-click the image (or long-press on a phone) and choose “Save image”.</p><button class="btn" id="pngClose" type="button">Close</button><img alt="Exported PNG" style="display:block;max-width:100%;margin-top:10px;border-radius:6px"></div></div>
 <script>
 var PTS=[1,2,3,4,5,6,7,8,10,12],KEY="scoreboard-eurowizja-v2",RH=46;
 var DEF=["Poland","Sweden","Italy","Ukraine","Spain","France","Norway","Finland","Croatia","Netherlands","Ireland","Greece","Switzerland","Lithuania","Portugal","Czechia","Estonia","Albania","Austria","Iceland"];
-var SEL=0,VIEW="grid",S=load(),R=null,timer=null;
+var SEL=0,VIEW="grid",S=load();
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function load(){try{var r=localStorage.getItem(KEY);if(r){var s=JSON.parse(r);if(s&&s.names&&s.jury){if(!s.v3){var e0=mm(s);s.jury=s.names.map(function(){var a=[];for(var i=0;i<e0;i++)a.push(-1);return a});s.v3=true;s.saved=false}ensureGrids(s);return s}}}catch(e){}
-var s={title:"ScoreCount",c1:"#e6007e",c2:"#00a6d6",scale:PTS.slice(),saved:false,v3:true,names:DEF.slice()};gen(s);ensureGrids(s);return s}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var s=JSON.parse(r);if(s&&s.names&&s.jury){if(!s.v3){var e0=mm(s);s.jury=s.names.map(function(){var a=[];for(var i=0;i<e0;i++)a.push(-1);return a});s.v3=true;s.saved=false}ensureGrids(s);ensurePages(s);return s}}}catch(e){}
+var s={title:"Scoreboard",c1:"#e6007e",c2:"#00a6d6",scale:PTS.slice(),saved:false,v3:true,names:DEF.slice()};gen(s);ensureGrids(s);ensurePages(s);return s}
 function save(){commitGrid();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function mm(s){return Math.min(s.scale.length,s.names.length-1)}
 function gen(s,rnd){var n=s.names.length,m=mm(s),st=s.names.map(function(){return Math.random()});
@@ -221,7 +216,7 @@ s.xv=(s.xv||[]).map(function(x){var mx=Math.min(s.scale.length,n);return{name:x.
 if(!Array.isArray(s.skip))s.skip=[]}
 function voters(g){var out=[];S.names.forEach(function(nm,i){if((g.skip||[]).indexOf(norm(nm))<0)out.push({name:nm,p:i,row:(g.jury||[])[i]||[]})});(g.xv||[]).forEach(function(x,j){out.push({name:x.name,p:-1,x:j,row:x.votes||[]})});return out}
 function vm(g,extra){return Math.min(g.scale.length,S.names.length-(extra?0:1))}
-function applyTheme(){var r=document.documentElement.style;r.setProperty("--c1",S.c1);r.setProperty("--c2",S.c2);r.setProperty("--gl",S.gl||"#2a9d8f");if(S.gh)r.setProperty("--ght",lum(S.gh)>140?"#111":"#fff");else r.removeProperty("--ght");r.setProperty("--gs",S.gs||"#4b2a8a");if(S.gh)r.setProperty("--gh",S.gh);else r.removeProperty("--gh");if(S.gb){r.setProperty("--gb",S.gb);var q=parseInt(S.gb.slice(1),16),L=((q>>16)*299+((q>>8)&255)*587+(q&255)*114)/1000;r.setProperty("--gt",L>140?"#111":"#fff")}else{r.removeProperty("--gb");r.removeProperty("--gt")}$("gb").value=S.gb||"#1d1536";$("gl").value=S.gl||"#2a9d8f";$("gs").value=S.gs||"#4b2a8a";$("gh").value=S.gh||"#1d1536";$("ttl").textContent=S.title||"ScoreCount";document.title=S.title||"ScoreCount"}
+function applyTheme(){var r=document.documentElement.style;r.setProperty("--c1",S.c1);r.setProperty("--c2",S.c2);r.setProperty("--gl",S.gl||"#2a9d8f");if(S.gh)r.setProperty("--ght",lum(S.gh)>140?"#111":"#fff");else r.removeProperty("--ght");r.setProperty("--gs",S.gs||"#4b2a8a");if(S.gh)r.setProperty("--gh",S.gh);else r.removeProperty("--gh");if(S.gb){r.setProperty("--gb",S.gb);var q=parseInt(S.gb.slice(1),16),L=((q>>16)*299+((q>>8)&255)*587+(q&255)*114)/1000;r.setProperty("--gt",L>140?"#111":"#fff")}else{r.removeProperty("--gb");r.removeProperty("--gt")}$("gb").value=S.gb||"#1d1536";$("gl").value=S.gl||"#2a9d8f";$("gs").value=S.gs||"#4b2a8a";$("gh").value=S.gh||"#1d1536";document.title=S.title||"Scoreboard"}
 function fillSetup(){$("title").value=S.title;$("c1").value=S.c1;$("c2").value=S.c2;$("names").value=S.names.join("\n");$("scale").value=S.scale.join(", ");fillVoters();applyFont();fillFonts();renderTabs();$("gname").value=S.grids[SEL].name;if(S.saved)grid();applyTheme();if($("dtxt"))dFill()}
 function fillVoters(){var v=$("voter"),cur=+v.value||0,vs=voters(S);
 v.innerHTML=vs.length?vs.map(function(o,i){return'<option value="'+i+'">'+esc(dn(o.name))+(o.p<0?' (extra)':'')+'</option>'}).join(""):'<option value="">– no voters –</option>';
@@ -250,41 +245,6 @@ $("voter").addEventListener("change",fillSlots);
 $("apply").addEventListener("click",function(){var n=$("names").value.split("\n").map(function(x){return x.trim()}).filter(Boolean).slice(0,40);
 if(n.length<3){alert("Enter at least 3 participants.");return}applyNames()});
 $("rand").addEventListener("click",function(){gen(S,true);save();fillSlots();if(S.saved)grid()});
-$("start").addEventListener("click",startShow);
-$("back").addEventListener("click",function(){stop();$("show").classList.add("hide");$("setup").classList.remove("hide")});
-$("next").addEventListener("click",function(){stop();step()});
-$("country").addEventListener("click",function(){stop();var v=R.v,ph=R.phase;while(R.phase===ph&&R.v===v&&R.phase!=="end"){step();if(ph==="tele")break}});
-$("auto").addEventListener("click",function(){if(timer){stop()}else{$("auto").textContent="Stop";loop()}});
-function stop(){if(timer){clearTimeout(timer);timer=null}$("auto").textContent="Auto"}
-function loop(){if(R.phase==="end"){stop();return}var fin=step();timer=setTimeout(loop,fin?1500:650)}
-function toTele(){R.last={};if(R.hasTele){R.phase="tele";R.q=S.names.map(function(_,i){return i}).sort(function(a,b){return R.jt[a]-R.jt[b]||a-b});R.qi=0}else R.phase="end"}
-function playGrid(){var g=S.grids[SEL];if(g&&isJury(g))return g;return S.grids.filter(isJury)[0]||null}
-function startShow(){commitGrid();var n=S.names.length,g=playGrid(),tg=S.grids.filter(isTele),vs=g?voters(g).map(function(o){var m=vm(g,o.p<0);return{name:o.name,p:o.p,row:o.row,m:m,ps:g.scale.slice(g.scale.length-m)}}):[],tm=S.names.map(function(){return 0});
-tg.forEach(function(x){juryCells([x]).jt.forEach(function(v,i){tm[i]+=v})});
-R={phase:"jury",v:0,p:0,qi:0,jt:S.names.map(function(){return 0}),tt:S.names.map(function(){return 0}),last:{},q:[],vs:vs,hasTele:tg.length>0,tv:tm,total:vs.reduce(function(a,o){return a+o.m},0)+(tg.length?n:0)};
-if(!vs.length)toTele();
-if(!g)toTele();
-$("setup").classList.add("hide");$("show").classList.remove("hide");$("win").classList.add("hide");
-var b=$("board");b.style.height=(n*RH)+"px";
-b.innerHTML=S.names.map(function(nm,i){return'<div class="row" id="r'+i+'"><span class="rk"></span><span class="nm"><i class="fl">'+fh(nm)+'</i> '+esc(dn(nm))+'</span><span class="j">0</span><span class="t">–</span><span class="tot">0</span></div>'}).join("");
-R.done=0;draw();status()}
-function tot(i){return R.jt[i]+R.tt[i]}
-function draw(){var n=S.names.length,o=S.names.map(function(_,i){return i}).sort(function(a,b){return tot(b)-tot(a)||a-b});
-o.forEach(function(i,pos){var r=$("r"+i);r.style.transform="translateY("+pos*RH+"px)";r.querySelector(".rk").textContent=pos+1;
-r.querySelector(".j").textContent=R.jt[i];r.querySelector(".t").textContent=R.phase==="tele"||R.phase==="end"&&R.hasTele?R.tt[i]:"–";
-r.querySelector(".tot").textContent=tot(i);var old=r.querySelector(".pop");if(old)old.remove();
-if(R.last[i]){r.classList.add("hot");r.insertAdjacentHTML("beforeend",'<span class="pop">+'+R.last[i]+"</span>")}else r.classList.remove("hot")});
-$("prog").style.width=Math.min(100,R.done/R.total*100)+"%"}
-function status(){var s=$("stat"),c=$("cnt");
-if(R.phase==="jury"){s.textContent="Vote: "+dn(R.vs[R.v].name);c.textContent="Voter "+(R.v+1)+" of "+R.vs.length}
-else if(R.phase==="tele"){s.textContent="Televote";c.textContent="Entry "+(R.qi+1)+" of "+S.names.length}
-else{s.textContent="Voting complete";c.textContent="";var o=S.names.map(function(_,i){return i}).sort(function(a,b){return tot(b)-tot(a)||a-b});
-var w=$("win");w.textContent="Winner: "+dn(S.names[o[0]])+" ("+tot(o[0])+" pkt)";w.classList.remove("hide")}}
-function step(){if(R.phase==="end")return false;var fin=false;
-if(R.phase==="jury"){var vo=R.vs[R.v];if(R.p===0)R.last={};var t=vo.row[R.p],pt=vo.ps[R.p];if(t>=0&&pt&&t!==vo.p){R.jt[t]+=pt;R.last[t]=pt}R.p++;R.done++;
-if(R.p>=vo.m){fin=true;R.p=0;R.v++;if(R.v>=R.vs.length)toTele()}
-}else{R.last={};var i=R.q[R.qi];R.tt[i]+=R.tv[i];R.last[i]=R.tv[i];R.qi++;R.done++;fin=true;if(R.qi>=R.q.length){R.phase="end"}}
-if(R.phase==="end")R.last={};draw();status();return fin}
 $("scale").addEventListener("change",function(){var a=$("scale").value.split(/[\s,;]+/).map(Number).filter(function(x){return x>0&&isFinite(x)});
 a=a.filter(function(x,i){return a.indexOf(x)===i}).sort(function(x,y){return x-y});
 if(!a.length){$("scale").value=S.scale.join(", ");return}
@@ -345,7 +305,7 @@ function loadFlags(names){if(NATIVE)return Promise.resolve();return Promise.all(
 function dn(name){var c=cmap()[norm(name)];return c?cname(c,"en"):name}
 function fillPick(){var o=CODES.map(function(c){return{c:c,n:cname(c,"en")}}).sort(function(a,b){return a.n.localeCompare(b.n,"en")});
 $("cpick").innerHTML=o.map(function(x){return'<option value="'+x.c+'">'+flag(x.c)+" "+esc(x.n)+"</option>"}).join("")}
-function prev(){$("fprev").innerHTML=$("names").value.split("\n").map(function(x){return x.trim()}).filter(Boolean).map(function(x){var f=fl(x);return f?'<i class="fl">'+fh(x)+"</i> "+esc(x):"<span>? "+esc(x)+"</span>"}).join(" · ")}
+function prev(){renderPool();$("fprev").innerHTML=$("names").value.split("\n").map(function(x){return x.trim()}).filter(Boolean).map(function(x){var f=fl(x);return f?'<i class="fl">'+fh(x)+"</i> "+esc(x):"<span>? "+esc(x)+"</span>"}).join(" · ")}
 $("names").addEventListener("input",prev);
 $("cadd").addEventListener("click",function(){var t=$("names");t.value=(t.value.trim()?t.value.replace(/\s+$/,"")+"\n":"")+cname($("cpick").value,"en");prev();applyNames()});
 
@@ -455,15 +415,12 @@ withFonts(allFlags(),function(){var vfs=R(cw*.42),mc=document.createElement("can
 M.cols.forEach(function(c){if(c.k==="vot"&&!c.f)mw=Math.max(mw,mc.measureText(c.t).width)});
 var hh=Math.max(R(cw*1.13),Math.ceil(mw)+18);
 savePng(drawTable(Object.assign({},pal(),{title:S.title,w:w,hh:hh,rh:cw,fs:R(cw*.5),nfs:R(cw*.58),vfs:vfs,hdr:hd,rows:M.rows})),M.comb?"voting-grid-combined.png":"voting-grid.png")})}
-function boardPng(){if(!R)return;var o=S.names.map(function(_,i){return i}).sort(function(a,b){return tot(b)-tot(a)||a-b});
-var hd=[{t:"#"},{t:"Country"},{t:"Jury"},{t:"Tele"},{t:"Total"}],rows=o.map(function(i,r){return[{t:String(r+1)},{l:1,f:fl(S.names[i]),fh:fh(S.names[i]),t:dn(S.names[i])},{t:String(R.jt[i])},{t:R.hasTele&&R.phase!=="jury"?String(R.tt[i]):"–"},{t:String(tot(i))}]});
-withFonts(allFlags(),function(){savePng(drawTable(Object.assign({},pal(),{title:(S.title||"ScoreCount")+" – "+$("stat").textContent,w:[56,360,100,100,110],hh:56,rh:46,hdr:hd,rows:rows})),"scoreboard.png")})}
-$("gpng").addEventListener("click",gridPng);$("spng").addEventListener("click",boardPng);
+$("gpng").addEventListener("click",gridPng);
 $("dlProj").addEventListener("click",function(){commitGrid();var j=JSON.stringify(S);if(DL)DL.save({filename:"scoreboard-project.json",data:j}).catch(function(){});else{$("pasteJ").value=j;$("lmsg").textContent="Copy this text and save it as a .json file (e.g. in Notepad)."}});
 function loadProject(txt){var m=$("lmsg");try{var o=JSON.parse(txt);if(!o||!Array.isArray(o.names)||o.names.length<3)throw 0;var n=o.names.length;
 function ok(g){return g&&Array.isArray(g.jury)&&g.jury.length===n&&Array.isArray(g.scale)}
 if(Array.isArray(o.grids)&&o.grids.length){if(!o.grids.every(ok))throw 0}else if(!ok(o))throw 0;
-o.v3=true;ensureGrids(o);S=o;SEL=0;VIEW="grid";save();fillSetup();prev();renderOdds();if(!S.saved)$("gridPanel").classList.add("hide");m.textContent="Project loaded: "+S.names.length+" participants, "+S.grids.length+" grid"+(S.grids.length>1?"s":"")+"."}catch(x){m.textContent="This is not a valid project file."}}
+o.v3=true;ensureGrids(o);ensurePages(o);S=o;SEL=0;VIEW="grid";save();fillSetup();prev();renderOdds();renderPages();if(!S.saved)$("gridPanel").classList.add("hide");m.textContent="Project loaded: "+S.names.length+" participants, "+S.grids.length+" grid"+(S.grids.length>1?"s":"")+"."}catch(x){m.textContent="This is not a valid project file."}}
 function readFile(f){if(!f)return;var rd=new FileReader();rd.onload=function(){loadProject(rd.result)};rd.readAsText(f)}
 $("upBtn").addEventListener("click",function(){$("ldProj").click()});
 $("ldProj").addEventListener("change",function(e){readFile(e.target.files[0]);e.target.value=""});
@@ -482,7 +439,7 @@ function loadGrid(i){SEL=i;var g=S.grids[i];S.scale=g.scale;S.jury=g.jury;S.xv=g
 function renderTabs(){var h=S.grids.map(function(g,i){return'<button class="btn'+(VIEW==="grid"&&i===SEL?" main":"")+'" type="button" data-g="'+i+'">'+esc(g.name)+'</button>'}).join("")+'<button class="btn'+(VIEW==="combined"?" main":"")+'" type="button" data-g="c">Combined</button>';
 $("gtabs").innerHTML=h;$("gtabs2").innerHTML=h}
 function syncGrid(){$("scale").value=S.scale.join(", ");$("gname").value=S.grids[SEL].name;fillVoters();renderTabs();if(S.saved)grid()}
-function pickTab(e){var b=e.target.closest&&e.target.closest("button[data-g]");if(!b)return;stop();commitGrid();var v=b.dataset.g;if(v==="c")VIEW="combined";else{VIEW="grid";loadGrid(+v)}save();syncGrid()}
+function pickTab(e){var b=e.target.closest&&e.target.closest("button[data-g]");if(!b)return;commitGrid();var v=b.dataset.g;if(v==="c")VIEW="combined";else{VIEW="grid";loadGrid(+v)}save();syncGrid()}
 $("gtabs").addEventListener("click",pickTab);$("gtabs2").addEventListener("click",pickTab);
 $("gname").addEventListener("input",function(){S.grids[SEL].name=this.value.slice(0,24)||("Grid "+(SEL+1));save();renderTabs();if(S.saved)grid()});
 function addGrid(type){if(S.grids.length>=8){alert("Maximum 8 grids.");return}commitGrid();var c=S.grids.filter(function(g){return g.type===type}).length,nm=type==="tele"?"Tele"+(c?" "+(c+1):""):"Grid "+(S.grids.length+1);S.grids.push(newGrid(S,nm,type));VIEW="grid";loadGrid(S.grids.length-1);save();syncGrid()}
@@ -494,7 +451,7 @@ var KCAL=1.43;
 function newOdds(name,type){return{name:name,type:type,q:10,off:[],r:{}}}
 function ensureOdds(){if(!S.odds||!Array.isArray(S.odds.tabs)||!S.odds.tabs.length)S.odds={sel:0,tabs:[newOdds("Semi-final 1","semi")]};
 S.odds.tabs.forEach(function(t,i){if(!Array.isArray(t.off))t.off=[];if(!t.r||typeof t.r!=="object")t.r={};if(!(t.q>0))t.q=10;if(t.type!=="final")t.type="semi";if(!(t.pp>0))t.pp=t.type==="final"?13:3;if(!(t.dev>=0))t.dev=20;if(!t.gen||typeof t.gen!=="object")t.gen={};if(t.model!=="prop")t.model="soft";if(!(t.k>=0))t.k=KCAL;if(!t.name)t.name="Tab "+(i+1)});
-if(typeof S.odds.host!=="string")S.odds.host="australia";if(typeof S.odds.ping!=="string")S.odds.ping="<@&1394730304169836594>";
+
 if(!(S.odds.sel>=0&&S.odds.sel<S.odds.tabs.length))S.odds.sel=0}
 function ot(){ensureOdds();return S.odds.tabs[S.odds.sel]}
 function parseR(s){var v=[],bad=false,str=String(s||"");str.split(/[\s,;]+/).filter(Boolean).forEach(function(x){var n=Number(x);if(isFinite(n)&&n>=0&&n<=10)v.push(n);else bad=true});
@@ -529,29 +486,16 @@ h+='<p class="hint">Total points: '+total+'. Press “Generate results” again 
 $("opp").addEventListener("input",function(){var n=parseFloat(this.value);if(n>0){ot().pp=n;save()}});
 $("odev").addEventListener("input",function(){var n=parseFloat(this.value);if(n>=0){ot().dev=Math.min(100,n);save()}});
 $("ogen").addEventListener("click",genOdds);
-function oddsRefresh(){save();renderOddsRes();renderGen();renderDiscord()}
+function oddsRefresh(){save();renderOddsRes();renderGen()}
 $("omodel").addEventListener("change",function(){ot().model=this.value==="prop"?"prop":"soft";oddsRefresh()});
 $("ok").addEventListener("input",function(){var n=parseFloat(this.value);if(n>=0){ot().k=Math.min(10,n);oddsRefresh()}});
-$("ohost").addEventListener("input",function(){ensureOdds();S.odds.host=this.value.replace(/[:\s]/g,"");save();renderDiscord()});
-$("oping").addEventListener("input",function(){ensureOdds();S.odds.ping=this.value;save();renderDiscord()});
-$("ocopy").addEventListener("click",function(){var ta=$("odtxt"),b=this;function done(){b.textContent="Copied!";setTimeout(function(){b.textContent="Copy text"},1500)}
-function old(){try{ta.select();document.execCommand("copy");done()}catch(e){}}
-if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(done,old);else old()});$("ocl").addEventListener("click",function(){ot().gen={};save();renderGen()});
-function ecode(name){var k=norm(dn(name)),o={"cape verde":"cape_verde","turkey":"turkiye","palestinian territories":"palestine","czech republic":"czechia"};return o[k]||k.replace(/[^a-z0-9]/g,"")}
-function dpct(p){return(p<1?"<1%":Math.round(p)+"%").replace(/0/g,"O")}
-function discordText(t,R){var P=oddsPcts(t,R),o=R.rows.slice().sort(function(a,b){return P[b.k]-P[a.k]||a.i-b.i}),host=(S.odds.host||"australia").replace(/:/g,""),ping=S.odds.ping||"",
-L=["# :"+host+": Grand Final Odds","","> :trophy: **Winner**",">"];
-o.forEach(function(x,r){var n=r+1,lab=("0"+n).slice(-2).replace(/0/g,"O"),nm=dn(x.nm);
-L.push("> ` "+lab+" ` :"+ecode(x.nm)+": "+(n<=10?"**"+nm+"**":nm)+" | ` "+dpct(P[x.k])+" `");
-if((n===1||n===3||n===10||n===20)&&n<o.length)L.push(">")});
-L.push("","-# "+ping+" ","","-# activity check :: :"+host+":");return L.join("\n")}
-function renderDiscord(){var t=ot();if(t.type!=="final")return;var R=oddsRes(t);$("odtxt").value=R.all?discordText(t,R):"Fill in all ratings to generate the Discord text."}
+$("ocl").addEventListener("click",function(){ot().gen={};save();renderGen()});
 function renderOtabs(){var O=S.odds;$("otabs").innerHTML=O.tabs.map(function(x,i){return'<button class="btn'+(i===O.sel?" main":"")+'" type="button" data-o="'+i+'">'+esc(x.name)+'</button>'}).join("")}
-function renderOdds(){ensureOdds();var t=ot();renderOtabs();$("oname").value=t.name;$("oqwrap").classList.toggle("hide",t.type!=="semi");$("oq").value=t.q;$("opp").value=t.pp;$("odev").value=t.dev;$("ok").value=t.k;$("omodel").value=t.model;$("omwrap").classList.toggle("hide",t.type!=="final");$("odw").classList.toggle("hide",t.type!=="final");$("ohost").value=S.odds.host;$("oping").value=S.odds.ping;$("oin").innerHTML=S.names.map(function(nm,i){var k=norm(nm),on=t.off.indexOf(k)<0;
+function renderOdds(){ensureOdds();var t=ot();renderOtabs();$("oname").value=t.name;$("oqwrap").classList.toggle("hide",t.type!=="semi");$("oq").value=t.q;$("opp").value=t.pp;$("odev").value=t.dev;$("ok").value=t.k;$("omodel").value=t.model;$("omwrap").classList.toggle("hide",t.type!=="final");$("oin").innerHTML=S.names.map(function(nm,i){var k=norm(nm),on=t.off.indexOf(k)<0;
 return'<div class="oin"><input type="checkbox" data-ok="'+i+'"'+(on?" checked":"")+' aria-label="Include '+esc(dn(nm))+'"><span class="nm"><i class="fl">'+fh(nm)+'</i> '+esc(dn(nm))+'</span><input type="text" data-oi="'+i+'" value="'+esc(t.r[k]||"")+'" placeholder="Ratings 0–10, e.g. 3, 10, 5, 0" '+(on?"":"disabled ")+'aria-label="Ratings for '+esc(dn(nm))+'"><span class="oa hint" data-oa="'+i+'"></span></div>'}).join("");
 oddsLive()}
 function oddsLive(){var t=ot();S.names.forEach(function(nm,i){var a=document.querySelector('[data-oa="'+i+'"]'),inp=document.querySelector('[data-oi="'+i+'"]');if(!a||!inp)return;
-var p=parseR(t.r[norm(nm)]);a.textContent=p.bad?"invalid":(p.avg!==null?"avg "+p.avg.toFixed(2):"");inp.style.borderColor=p.bad?"#e5484d":""});renderOddsRes();renderGen();renderDiscord()}
+var p=parseR(t.r[norm(nm)]);a.textContent=p.bad?"invalid":(p.avg!==null?"avg "+p.avg.toFixed(2):"");inp.style.borderColor=p.bad?"#e5484d":""});renderOddsRes();renderGen()}
 function renderOddsRes(){var t=ot(),R=oddsRes(t),el=$("ores"),semi=t.type==="semi";
 if(!R.rows.length){el.innerHTML='<p class="hint">Tick at least one country.</p>';return}
 if(!R.all){el.innerHTML='<p class="hint">Filled '+R.done+' of '+R.rows.length+' countries. Fill in every ticked country (ratings 0–10) to see the percentages.</p>';return}
@@ -606,7 +550,65 @@ function done(){b.textContent="Copied!";setTimeout(function(){b.textContent="Cop
 function old(){try{ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand("copy");document.body.removeChild(ta);done()}catch(e){}}
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,old);else old()});
 function dInit(){$("dpick").innerHTML=$("cpick").innerHTML;dFill()}
-fillSetup();fillPick();dInit();prev();renderOdds();
+
+
+
+function poolEns(){if(!Array.isArray(S.pool))S.pool=[];if(!Array.isArray(S.out))S.out=[];
+var nk=S.names.map(norm),pk=S.pool.map(norm);S.names.forEach(function(n,i){if(pk.indexOf(nk[i])<0){S.pool.push(n);pk.push(nk[i])}});
+S.out=S.out.filter(function(k){return pk.indexOf(k)>=0&&nk.indexOf(k)<0});
+S.pool=S.pool.filter(function(q){var k=norm(q);return nk.indexOf(k)>=0||S.out.indexOf(k)>=0})}
+function renderPool(){poolEns();var nk=S.names.map(norm);
+$("poolList").innerHTML=S.pool.map(function(nm){var k=norm(nm);return'<label class="vchk"><input type="checkbox" data-k="'+esc(k)+'"'+(nk.indexOf(k)>=0?' checked':'')+'> <i class="fl">'+fh(nm)+'</i> '+esc(dn(nm))+'</label>'}).join("");
+$("poolall").classList.toggle("hide",!S.out.length)}
+function poolApply(want){$("names").value=want.join("\n");applyNames();renderPool()}
+$("poolList").addEventListener("change",function(e){var k=e.target.dataset.k;if(k===undefined)return;poolEns();var on=e.target.checked,nk=S.names.map(norm),m=$("poolmsg");m.textContent="";
+var want=S.pool.filter(function(q){var x=norm(q);return x===k?on:nk.indexOf(x)>=0});
+if(want.length<3){e.target.checked=!on;m.textContent="At least 3 countries have to take part.";return}
+if(want.length>40){e.target.checked=!on;m.textContent="Maximum 40 countries.";return}
+if(on)S.out=S.out.filter(function(x){return x!==k});else if(S.out.indexOf(k)<0)S.out.push(k);
+poolApply(want)});
+$("poolall").addEventListener("click",function(){poolEns();var all=S.pool.slice(0,40);S.out=S.pool.slice(40).map(norm);poolApply(all)});
+var PK=["names","scale","jury","xv","skip","grids","odds","saved","pool","out"];
+function pgData(s,name,type){var t={names:s.names.slice(),scale:PTS.slice(),saved:false};gen(t);ensureGrids(t);
+return{pool:t.names.slice(),out:[],names:t.names,scale:t.scale,jury:t.jury,xv:t.xv||[],skip:t.skip,grids:t.grids,odds:{sel:0,tabs:[newOdds(name,type)]},saved:false}}
+function ensurePages(s){var df=[["Semi-final 1","semi"],["Semi-final 2","semi"],["Grand final","final"]];
+if(!Array.isArray(s.pages)||!s.pages.length){s.pages=df.map(function(x,i){return{name:x[0],d:null}});s.pg=0}
+if(!(s.pg>=0&&s.pg<s.pages.length))s.pg=0;
+s.pages.forEach(function(p,i){if(!p.name)p.name="Page "+(i+1);
+if(i===s.pg){p.d=null;return}
+var d=p.d;if(!d||!Array.isArray(d.names)||d.names.length<3||!Array.isArray(d.grids)||!d.grids.length)p.d=pgData(s,p.name,/final/i.test(p.name)&&!/semi/i.test(p.name)?"final":"semi")})}
+function renderPages(){var h='<span class="hint" style="margin:0;align-self:center">Page:</span>'+S.pages.map(function(p,i){return'<button class="btn'+(i===S.pg?" main":"")+'" type="button" data-pg="'+i+'">'+esc(p.name)+'</button>'}).join("");
+[].slice.call(document.querySelectorAll(".pgb")).forEach(function(el){el.innerHTML=h});
+var n=$("pgname");if(n&&document.activeElement!==n)n.value=S.pages[S.pg].name}
+function pgLoad(n){PK.forEach(function(k){S[k]=n[k]});SEL=0;VIEW="grid";ensureGrids(S);if(!S.saved)S.saved=false;ensureOdds()}
+function pgRefresh(){fillSetup();prev();renderOdds();renderPages();if(!S.saved)$("gridPanel").classList.add("hide");else grid()}
+function pgSwitch(i){if(i===S.pg||!S.pages[i])return;commitGrid();var d={};PK.forEach(function(k){d[k]=S[k]});S.pages[S.pg].d=d;var n=S.pages[i].d;S.pages[i].d=null;S.pg=i;pgLoad(n);save();pgRefresh()}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-pg]");if(!b)return;
+var bar=b.closest(".pgb"),id=bar.id,y=bar.getBoundingClientRect().top;
+pgSwitch(+b.dataset.pg);
+if(id==="pgtabsB"&&!S.saved){S.saved=true;save();grid()}
+var nb=$(id);if(nb)window.scrollBy(0,nb.getBoundingClientRect().top-y)});
+$("pgname").addEventListener("input",function(){S.pages[S.pg].name=this.value.slice(0,24)||("Page "+(S.pg+1));save();renderPages()});
+$("pgadd").addEventListener("click",function(){if(S.pages.length>=6){alert("Maximum 6 pages.");return}commitGrid();
+var nm="Page "+(S.pages.length+1),nd=pgData(S,nm,"semi"),d={};PK.forEach(function(k){d[k]=S[k]});S.pages[S.pg].d=d;S.pages.push({name:nm,d:null});S.pg=S.pages.length-1;pgLoad(nd);save();pgRefresh()});
+var pgT=null;$("pgdel").addEventListener("click",function(){var b=this;
+if(S.pages.length<2){b.textContent="Need at least 1 page";setTimeout(function(){b.textContent="Delete page"},1800);return}
+if(!pgT){b.textContent="Click again to delete";pgT=setTimeout(function(){pgT=null;b.textContent="Delete page"},2500);return}
+clearTimeout(pgT);pgT=null;b.textContent="Delete page";commitGrid();
+var idx=S.pg,t=idx>0?idx-1:1,n=S.pages[t].d;S.pages.splice(idx,1);var ni=t>idx?t-1:t;S.pages[ni].d=null;S.pg=ni;pgLoad(n);save();pgRefresh()});
+fillSetup();fillPick();dInit();prev();renderOdds();renderPages();
+
+(function(){var CK="scoreboard-collapsed-v1",C={};try{C=JSON.parse(localStorage.getItem(CK)||"{}")||{}}catch(e){C={}}
+function sv(){try{localStorage.setItem(CK,JSON.stringify(C))}catch(e){}}
+[].slice.call(document.querySelectorAll("#setup>.panel")).forEach(function(p){var h=p.querySelector("h2");if(!h)return;h.classList.add("chd");
+var key=h.textContent.trim(),b=document.createElement("button");b.type="button";b.className="ctog";b.textContent="▾";p.classList.add("cpan");p.appendChild(b);
+function set(c){p.classList.toggle("collapsed",c);b.setAttribute("aria-expanded",c?"false":"true");b.setAttribute("aria-label",(c?"Expand ":"Collapse ")+key);b.title=c?"Expand":"Collapse";
+if(!c&&p.id==="gridPanel"&&S.saved&&typeof sizeGrid==="function")sizeGrid()}
+function tog(){var c=!p.classList.contains("collapsed");C[key]=c;sv();set(c)}
+b.addEventListener("click",function(e){e.stopPropagation();tog()});
+h.addEventListener("click",tog);
+p.addEventListener("click",function(e){if(p.classList.contains("collapsed")&&e.target!==b)tog()});
+set(!!C[key])})})();
 </script>
 </body>
 </html>
