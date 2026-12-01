@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Scoreboard – voting simulator</title>
+<title>ScoreCount</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="shortcut icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
 <style>
 :root{--bg:#f4f2f8;--surface:#fff;--ink:#1b1530;--muted:#6b6483;--line:#d9d3e8;--c1:#e6007e;--c2:#00a6d6;--on:#fff;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -103,6 +106,14 @@ td.self{background:var(--gs,#4b2a8a)}
 #setup>.panel.collapsed{display:inline-block;vertical-align:top;margin:0 10px 10px 0!important;padding:10px 54px 10px 14px;min-height:54px;cursor:pointer}
 #setup>.panel.collapsed>h2.chd{margin:0;line-height:34px;padding-right:0}
 #setup>.panel.collapsed>*:not(.chd):not(.ctog){display:none!important}
+.qrow{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;align-items:stretch}
+.qgl{align-self:center;color:var(--mut,#9a93b8);font-size:.85rem;min-width:56px}
+.qc{flex:1 1 150px;display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.qc .qb{margin-left:auto;font-size:.8rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line)}
+.qc.hid .qb{opacity:.6}
+.qc.q{border-color:#2a9d8f;background:rgba(42,157,143,.22)}
+.qc.q .qb{background:#2a9d8f;color:#fff;border-color:#2a9d8f}
+.qc.nq{opacity:.55}
 .hide{display:none}
 .vchk{display:inline-flex;align-items:center;gap:4px;margin:0 12px 6px 0;color:var(--ink);font-size:.9rem}
 </style>
@@ -186,6 +197,15 @@ td.self{background:var(--gs,#4b2a8a)}
       <div class="btns" style="margin:0 0 10px;align-items:end"><div><label for="opp">Points per 1% of odds</label><input type="number" id="opp" min="0" step="any" style="width:140px"></div><div><label for="odev">Deviation from odds (%)</label><input type="number" id="odev" min="0" max="100" step="any" style="width:140px"></div><button class="btn main" id="ogen" type="button">Generate results</button><button class="btn" id="ocl" type="button">Clear</button></div>
       <div id="ogres"></div>
     </div>
+    <div class="panel" id="annPanel" style="margin-top:14px">
+      <h2>Qualifier announcement</h2>
+      <p class="hint" style="margin:0 0 8px">Tick the countries that qualified (Q); the rest are NQ. “Draw 3” picks 3 random countries that are not announced yet, and one of them is always a Q (the other two are random). Click a country to reveal if it qualified.</p>
+      <div class="btns" style="margin:0 0 6px"><button class="btn" id="qclear" type="button">Clear all Q</button></div>
+      <div id="qlist" style="margin-bottom:10px"></div>
+      <div class="btns"><button class="btn main" id="qdraw" type="button">Draw 3</button><button class="btn" id="qrev" type="button">Reveal all</button><button class="btn" id="qreset" type="button">Reset announcement</button></div>
+      <p class="hint" id="qmsg" style="margin:6px 0"></p>
+      <div id="qres"></div>
+    </div>
     <div class="panel" id="drawPanel" style="margin-top:14px"><h2>Semi-final &amp; Grand final draw</h2>
       <p class="hint" style="margin:0 0 8px">Add a list of countries (one per line). Press “Draw semi-finals” and they are split randomly into Semi-final 1 and Semi-final 2 (if the number is odd, Semi-final 1 gets one more). “Draw Grand final” puts all countries from the list in a random running order.</p>
       <textarea id="dtxt" style="min-height:150px" placeholder="Poland&#10;Sweden&#10;Italy&#10;..."></textarea>
@@ -216,7 +236,7 @@ s.xv=(s.xv||[]).map(function(x){var mx=Math.min(s.scale.length,n);return{name:x.
 if(!Array.isArray(s.skip))s.skip=[]}
 function voters(g){var out=[];S.names.forEach(function(nm,i){if((g.skip||[]).indexOf(norm(nm))<0)out.push({name:nm,p:i,row:(g.jury||[])[i]||[]})});(g.xv||[]).forEach(function(x,j){out.push({name:x.name,p:-1,x:j,row:x.votes||[]})});return out}
 function vm(g,extra){return Math.min(g.scale.length,S.names.length-(extra?0:1))}
-function applyTheme(){var r=document.documentElement.style;r.setProperty("--c1",S.c1);r.setProperty("--c2",S.c2);r.setProperty("--gl",S.gl||"#2a9d8f");if(S.gh)r.setProperty("--ght",lum(S.gh)>140?"#111":"#fff");else r.removeProperty("--ght");r.setProperty("--gs",S.gs||"#4b2a8a");if(S.gh)r.setProperty("--gh",S.gh);else r.removeProperty("--gh");if(S.gb){r.setProperty("--gb",S.gb);var q=parseInt(S.gb.slice(1),16),L=((q>>16)*299+((q>>8)&255)*587+(q&255)*114)/1000;r.setProperty("--gt",L>140?"#111":"#fff")}else{r.removeProperty("--gb");r.removeProperty("--gt")}$("gb").value=S.gb||"#1d1536";$("gl").value=S.gl||"#2a9d8f";$("gs").value=S.gs||"#4b2a8a";$("gh").value=S.gh||"#1d1536";document.title=S.title||"Scoreboard"}
+function applyTheme(){var r=document.documentElement.style;r.setProperty("--c1",S.c1);r.setProperty("--c2",S.c2);r.setProperty("--gl",S.gl||"#2a9d8f");if(S.gh)r.setProperty("--ght",lum(S.gh)>140?"#111":"#fff");else r.removeProperty("--ght");r.setProperty("--gs",S.gs||"#4b2a8a");if(S.gh)r.setProperty("--gh",S.gh);else r.removeProperty("--gh");if(S.gb){r.setProperty("--gb",S.gb);var q=parseInt(S.gb.slice(1),16),L=((q>>16)*299+((q>>8)&255)*587+(q&255)*114)/1000;r.setProperty("--gt",L>140?"#111":"#fff")}else{r.removeProperty("--gb");r.removeProperty("--gt")}$("gb").value=S.gb||"#1d1536";$("gl").value=S.gl||"#2a9d8f";$("gs").value=S.gs||"#4b2a8a";$("gh").value=S.gh||"#1d1536";}
 function fillSetup(){$("title").value=S.title;$("c1").value=S.c1;$("c2").value=S.c2;$("names").value=S.names.join("\n");$("scale").value=S.scale.join(", ");fillVoters();applyFont();fillFonts();renderTabs();$("gname").value=S.grids[SEL].name;if(S.saved)grid();applyTheme();if($("dtxt"))dFill()}
 function fillVoters(){var v=$("voter"),cur=+v.value||0,vs=voters(S);
 v.innerHTML=vs.length?vs.map(function(o,i){return'<option value="'+i+'">'+esc(dn(o.name))+(o.p<0?' (extra)':'')+'</option>'}).join(""):'<option value="">– no voters –</option>';
@@ -305,7 +325,7 @@ function loadFlags(names){if(NATIVE)return Promise.resolve();return Promise.all(
 function dn(name){var c=cmap()[norm(name)];return c?cname(c,"en"):name}
 function fillPick(){var o=CODES.map(function(c){return{c:c,n:cname(c,"en")}}).sort(function(a,b){return a.n.localeCompare(b.n,"en")});
 $("cpick").innerHTML=o.map(function(x){return'<option value="'+x.c+'">'+flag(x.c)+" "+esc(x.n)+"</option>"}).join("")}
-function prev(){renderPool();$("fprev").innerHTML=$("names").value.split("\n").map(function(x){return x.trim()}).filter(Boolean).map(function(x){var f=fl(x);return f?'<i class="fl">'+fh(x)+"</i> "+esc(x):"<span>? "+esc(x)+"</span>"}).join(" · ")}
+function prev(){renderPool();renderAnn();$("fprev").innerHTML=$("names").value.split("\n").map(function(x){return x.trim()}).filter(Boolean).map(function(x){var f=fl(x);return f?'<i class="fl">'+fh(x)+"</i> "+esc(x):"<span>? "+esc(x)+"</span>"}).join(" · ")}
 $("names").addEventListener("input",prev);
 $("cadd").addEventListener("click",function(){var t=$("names");t.value=(t.value.trim()?t.value.replace(/\s+$/,"")+"\n":"")+cname($("cpick").value,"en");prev();applyNames()});
 
@@ -568,9 +588,42 @@ if(want.length>40){e.target.checked=!on;m.textContent="Maximum 40 countries.";re
 if(on)S.out=S.out.filter(function(x){return x!==k});else if(S.out.indexOf(k)<0)S.out.push(k);
 poolApply(want)});
 $("poolall").addEventListener("click",function(){poolEns();var all=S.pool.slice(0,40);S.out=S.pool.slice(40).map(norm);poolApply(all)});
-var PK=["names","scale","jury","xv","skip","grids","odds","saved","pool","out"];
+
+function annEns(){if(!S.ann||typeof S.ann!=="object"||!Array.isArray(S.ann.g)||!Array.isArray(S.ann.rv))S.ann={g:[],rv:[]};if(!Array.isArray(S.qual))S.qual=[];
+var nk=S.names.map(norm);S.qual=S.qual.filter(function(k){return nk.indexOf(k)>=0});
+S.ann.g=S.ann.g.map(function(g){return g.filter(function(k){return nk.indexOf(k)>=0})}).filter(function(g){return g.length});
+S.ann.rv=S.ann.rv.filter(function(k){return nk.indexOf(k)>=0});return S.ann}
+function annName(k){var n=S.names.filter(function(x){return norm(x)===k})[0];return n===undefined?k:n}
+function renderAnn(){var A=annEns(),nk=S.names.map(norm);
+$("qlist").innerHTML=S.names.map(function(nm){var k=norm(nm);return'<label class="vchk"><input type="checkbox" data-q="'+esc(k)+'"'+(S.qual.indexOf(k)>=0?' checked':'')+'> <i class="fl">'+fh(nm)+'</i> '+esc(dn(nm))+'</label>'}).join("");
+var used={},nd=0;A.g.forEach(function(g){g.forEach(function(k){used[k]=1;nd++})});
+var need=Math.ceil(nk.length/3),info="Q: "+S.qual.length+" / "+nk.length+" • drawn: "+nd+" / "+nk.length+" • revealed Q: "+A.rv.filter(function(k){return S.qual.indexOf(k)>=0}).length+" / "+S.qual.length;
+if(S.qual.length<need)info+=" • need at least "+need+" Q so every group of 3 has one";
+$("qmsg").textContent=info;
+$("qres").innerHTML=A.g.map(function(g,gi){return{g:g,i:gi}}).reverse().map(function(o){return'<div class="qrow"><span class="qgl">Draw '+(o.i+1)+'</span>'+o.g.map(function(k){var rv=A.rv.indexOf(k)>=0,q=S.qual.indexOf(k)>=0,nm=annName(k);
+return'<button type="button" class="qc '+(rv?(q?"q":"nq"):"hid")+'" data-qk="'+esc(k)+'"><i class="fl">'+fh(nm)+'</i> '+esc(dn(nm))+'<span class="qb">'+(rv?(q?"Q":"NQ"):"?")+'</span></button>'}).join("")+'</div>'}).join("")}
+function annShuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function annDraw(){var A=annEns(),used={};A.g.forEach(function(g){g.forEach(function(k){used[k]=1})});
+var rem=S.names.map(norm).filter(function(k){return!used[k]});
+if(!rem.length){$("qmsg").textContent="Everyone is already drawn. Press “Reset announcement” to start again.";return}
+function isQ(k){return S.qual.indexOf(k)>=0}
+var qs=rem.filter(isQ),size=Math.min(3,rem.length),left=Math.ceil((rem.length-size)/3),best=null;
+for(var t=0;t<300&&!best;t++){var pool=rem.slice(),grp=[];
+if(qs.length){var q=qs[Math.floor(Math.random()*qs.length)];grp.push(q);pool.splice(pool.indexOf(q),1)}
+annShuf(pool);while(grp.length<size&&pool.length)grp.push(pool.pop());
+if(qs.length-grp.filter(isQ).length>=left)best=grp}
+if(!best){var qq=qs.length?[qs[Math.floor(Math.random()*qs.length)]]:[],oth=annShuf(rem.filter(function(k){return qq.indexOf(k)<0&&!isQ(k)})),qo=annShuf(rem.filter(function(k){return qq.indexOf(k)<0&&isQ(k)}));
+best=qq.concat(oth).concat(qo).slice(0,size)}
+A.g.push(annShuf(best.slice()));save();renderAnn()}
+$("qdraw").addEventListener("click",annDraw);
+$("qrev").addEventListener("click",function(){var A=annEns();A.g.forEach(function(g){g.forEach(function(k){if(A.rv.indexOf(k)<0)A.rv.push(k)})});save();renderAnn()});
+$("qreset").addEventListener("click",function(){S.ann={g:[],rv:[]};save();renderAnn()});
+$("qclear").addEventListener("click",function(){S.qual=[];save();renderAnn()});
+$("qlist").addEventListener("change",function(e){var k=e.target.dataset.q;if(k===undefined)return;annEns();var i=S.qual.indexOf(k);if(e.target.checked&&i<0)S.qual.push(k);else if(!e.target.checked&&i>=0)S.qual.splice(i,1);save();renderAnn()});
+$("qres").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-qk]");if(!b)return;var A=annEns(),k=b.dataset.qk;if(A.rv.indexOf(k)<0)A.rv.push(k);save();renderAnn()});
+var PK=["names","scale","jury","xv","skip","grids","odds","saved","pool","out","qual","ann"];
 function pgData(s,name,type){var t={names:s.names.slice(),scale:PTS.slice(),saved:false};gen(t);ensureGrids(t);
-return{pool:t.names.slice(),out:[],names:t.names,scale:t.scale,jury:t.jury,xv:t.xv||[],skip:t.skip,grids:t.grids,odds:{sel:0,tabs:[newOdds(name,type)]},saved:false}}
+return{qual:[],ann:null,pool:t.names.slice(),out:[],names:t.names,scale:t.scale,jury:t.jury,xv:t.xv||[],skip:t.skip,grids:t.grids,odds:{sel:0,tabs:[newOdds(name,type)]},saved:false}}
 function ensurePages(s){var df=[["Semi-final 1","semi"],["Semi-final 2","semi"],["Grand final","final"]];
 if(!Array.isArray(s.pages)||!s.pages.length){s.pages=df.map(function(x,i){return{name:x[0],d:null}});s.pg=0}
 if(!(s.pg>=0&&s.pg<s.pages.length))s.pg=0;
