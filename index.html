@@ -114,6 +114,8 @@ td.self{background:var(--gs,#4b2a8a)}
 .qc.q{border-color:#2a9d8f;background:rgba(42,157,143,.22)}
 .qc.q .qb{background:#2a9d8f;color:#fff;border-color:#2a9d8f}
 .qc.nq{opacity:.55}
+.qx{accent-color:#e5484d;margin-left:2px}
+.qxd{opacity:.55;text-decoration:line-through}
 .hide{display:none}
 .vchk{display:inline-flex;align-items:center;gap:4px;margin:0 12px 6px 0;color:var(--ink);font-size:.9rem}
 </style>
@@ -199,10 +201,10 @@ td.self{background:var(--gs,#4b2a8a)}
     </div>
     <div class="panel" id="annPanel" style="margin-top:14px">
       <h2>Qualifier announcement</h2>
-      <p class="hint" style="margin:0 0 8px">Tick the countries that qualified (Q); the rest are NQ. “Draw 3” picks 3 random countries that are not announced yet, and one of them is always a Q (the other two are random). Click a country to reveal if it qualified.</p>
-      <div class="btns" style="margin:0 0 6px"><button class="btn" id="qclear" type="button">Clear all Q</button></div>
+      <p class="hint" style="margin:0 0 8px">First square = Q (qualified), the rest are NQ. Red square = exclude the country completely (it is never drawn, even if it is ticked as Q). “Draw 3” shows 3 random countries that were not drawn yet and one of them is always a Q (the other two are random). Click a country to reveal if it qualified. “Reset” brings everyone back.</p>
+      <div class="btns" style="margin:0 0 6px"><button class="btn" id="qclear" type="button">Clear all Q</button><button class="btn" id="qxclr" type="button">Clear exclusions</button></div>
       <div id="qlist" style="margin-bottom:10px"></div>
-      <div class="btns"><button class="btn main" id="qdraw" type="button">Draw 3</button><button class="btn" id="qrev" type="button">Reveal all</button><button class="btn" id="qreset" type="button">Reset announcement</button></div>
+      <div class="btns"><button class="btn main" id="qdraw" type="button">Draw 3</button><button class="btn" id="qrev" type="button">Reveal all</button><button class="btn" id="qreset" type="button">Reset</button></div>
       <p class="hint" id="qmsg" style="margin:6px 0"></p>
       <div id="qres"></div>
     </div>
@@ -589,23 +591,27 @@ if(on)S.out=S.out.filter(function(x){return x!==k});else if(S.out.indexOf(k)<0)S
 poolApply(want)});
 $("poolall").addEventListener("click",function(){poolEns();var all=S.pool.slice(0,40);S.out=S.pool.slice(40).map(norm);poolApply(all)});
 
-function annEns(){if(!S.ann||typeof S.ann!=="object"||!Array.isArray(S.ann.g)||!Array.isArray(S.ann.rv))S.ann={g:[],rv:[]};if(!Array.isArray(S.qual))S.qual=[];
-var nk=S.names.map(norm);S.qual=S.qual.filter(function(k){return nk.indexOf(k)>=0});
+function annEns(){if(!S.ann||typeof S.ann!=="object"||!Array.isArray(S.ann.g)||!Array.isArray(S.ann.rv))S.ann={g:[],rv:[]};if(!Array.isArray(S.qual))S.qual=[];if(!Array.isArray(S.qx))S.qx=[];
+var nk=S.names.map(norm);S.qual=S.qual.filter(function(k){return nk.indexOf(k)>=0});S.qx=S.qx.filter(function(k){return nk.indexOf(k)>=0});
 S.ann.g=S.ann.g.map(function(g){return g.filter(function(k){return nk.indexOf(k)>=0})}).filter(function(g){return g.length});
 S.ann.rv=S.ann.rv.filter(function(k){return nk.indexOf(k)>=0});return S.ann}
 function annName(k){var n=S.names.filter(function(x){return norm(x)===k})[0];return n===undefined?k:n}
 function renderAnn(){var A=annEns(),nk=S.names.map(norm);
-$("qlist").innerHTML=S.names.map(function(nm){var k=norm(nm);return'<label class="vchk"><input type="checkbox" data-q="'+esc(k)+'"'+(S.qual.indexOf(k)>=0?' checked':'')+'> <i class="fl">'+fh(nm)+'</i> '+esc(dn(nm))+'</label>'}).join("");
-var used={},nd=0;A.g.forEach(function(g){g.forEach(function(k){used[k]=1;nd++})});
-var need=Math.ceil(nk.length/3),info="Q: "+S.qual.length+" / "+nk.length+" • drawn: "+nd+" / "+nk.length+" • revealed Q: "+A.rv.filter(function(k){return S.qual.indexOf(k)>=0}).length+" / "+S.qual.length;
-if(S.qual.length<need)info+=" • need at least "+need+" Q so every group of 3 has one";
+$("qlist").innerHTML=S.names.map(function(nm){var k=norm(nm),x=S.qx.indexOf(k)>=0;return'<label class="vchk'+(x?' qxd':'')+'"><input type="checkbox" data-q="'+esc(k)+'" title="Qualified (Q)"'+(S.qual.indexOf(k)>=0?' checked':'')+'><input type="checkbox" class="qx" data-x="'+esc(k)+'" title="Exclude from the draw"'+(x?' checked':'')+'> <i class="fl">'+fh(nm)+'</i> '+esc(dn(nm))+'</label>'}).join("");
+var act=nk.filter(function(k){return S.qx.indexOf(k)<0}),used={},nd=0;
+A.g.forEach(function(g){g.forEach(function(k){used[k]=1;if(act.indexOf(k)>=0)nd++})});
+var aq=S.qual.filter(function(k){return act.indexOf(k)>=0}),need=Math.ceil(act.length/3),
+info="Q: "+aq.length+" / "+act.length+" • drawn: "+nd+" / "+act.length+" • revealed Q: "+A.rv.filter(function(k){return aq.indexOf(k)>=0}).length+" / "+aq.length;
+if(S.qx.length)info+=" • excluded: "+S.qx.length;
+if(aq.length<need)info+=" • need at least "+need+" Q so every group of 3 has one";
 $("qmsg").textContent=info;
-$("qres").innerHTML=A.g.map(function(g,gi){return{g:g,i:gi}}).reverse().map(function(o){return'<div class="qrow"><span class="qgl">Draw '+(o.i+1)+'</span>'+o.g.map(function(k){var rv=A.rv.indexOf(k)>=0,q=S.qual.indexOf(k)>=0,nm=annName(k);
-return'<button type="button" class="qc '+(rv?(q?"q":"nq"):"hid")+'" data-qk="'+esc(k)+'"><i class="fl">'+fh(nm)+'</i> '+esc(dn(nm))+'<span class="qb">'+(rv?(q?"Q":"NQ"):"?")+'</span></button>'}).join("")+'</div>'}).join("")}
+var g=A.g[A.g.length-1];
+$("qres").innerHTML=!g?"":'<div class="qrow">'+g.map(function(k){var rv=A.rv.indexOf(k)>=0,q=S.qual.indexOf(k)>=0,nm=annName(k);
+return'<button type="button" class="qc '+(rv?(q?"q":"nq"):"hid")+'" data-qk="'+esc(k)+'"><i class="fl">'+fh(nm)+'</i> '+esc(dn(nm))+'<span class="qb">'+(rv?(q?"Q":"NQ"):"?")+'</span></button>'}).join("")+'</div>'}
 function annShuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function annDraw(){var A=annEns(),used={};A.g.forEach(function(g){g.forEach(function(k){used[k]=1})});
-var rem=S.names.map(norm).filter(function(k){return!used[k]});
-if(!rem.length){$("qmsg").textContent="Everyone is already drawn. Press “Reset announcement” to start again.";return}
+var rem=S.names.map(norm).filter(function(k){return!used[k]&&S.qx.indexOf(k)<0});
+if(!rem.length){$("qmsg").textContent="Nobody left to draw. Press “Reset” to start again.";return}
 function isQ(k){return S.qual.indexOf(k)>=0}
 var qs=rem.filter(isQ),size=Math.min(3,rem.length),left=Math.ceil((rem.length-size)/3),best=null;
 for(var t=0;t<300&&!best;t++){var pool=rem.slice(),grp=[];
@@ -616,14 +622,15 @@ if(!best){var qq=qs.length?[qs[Math.floor(Math.random()*qs.length)]]:[],oth=annS
 best=qq.concat(oth).concat(qo).slice(0,size)}
 A.g.push(annShuf(best.slice()));save();renderAnn()}
 $("qdraw").addEventListener("click",annDraw);
-$("qrev").addEventListener("click",function(){var A=annEns();A.g.forEach(function(g){g.forEach(function(k){if(A.rv.indexOf(k)<0)A.rv.push(k)})});save();renderAnn()});
+$("qrev").addEventListener("click",function(){var A=annEns(),g=A.g[A.g.length-1]||[];g.forEach(function(k){if(A.rv.indexOf(k)<0)A.rv.push(k)});save();renderAnn()});
 $("qreset").addEventListener("click",function(){S.ann={g:[],rv:[]};save();renderAnn()});
 $("qclear").addEventListener("click",function(){S.qual=[];save();renderAnn()});
-$("qlist").addEventListener("change",function(e){var k=e.target.dataset.q;if(k===undefined)return;annEns();var i=S.qual.indexOf(k);if(e.target.checked&&i<0)S.qual.push(k);else if(!e.target.checked&&i>=0)S.qual.splice(i,1);save();renderAnn()});
+$("qxclr").addEventListener("click",function(){S.qx=[];save();renderAnn()});
+$("qlist").addEventListener("change",function(e){annEns();var t=e.target,k=t.dataset.q!==undefined?t.dataset.q:t.dataset.x;if(k===undefined)return;var arr=t.dataset.q!==undefined?S.qual:S.qx,i=arr.indexOf(k);if(t.checked&&i<0)arr.push(k);else if(!t.checked&&i>=0)arr.splice(i,1);save();renderAnn()});
 $("qres").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-qk]");if(!b)return;var A=annEns(),k=b.dataset.qk;if(A.rv.indexOf(k)<0)A.rv.push(k);save();renderAnn()});
-var PK=["names","scale","jury","xv","skip","grids","odds","saved","pool","out","qual","ann"];
+var PK=["names","scale","jury","xv","skip","grids","odds","saved","pool","out","qual","qx","ann"];
 function pgData(s,name,type){var t={names:s.names.slice(),scale:PTS.slice(),saved:false};gen(t);ensureGrids(t);
-return{qual:[],ann:null,pool:t.names.slice(),out:[],names:t.names,scale:t.scale,jury:t.jury,xv:t.xv||[],skip:t.skip,grids:t.grids,odds:{sel:0,tabs:[newOdds(name,type)]},saved:false}}
+return{qual:[],qx:[],ann:null,pool:t.names.slice(),out:[],names:t.names,scale:t.scale,jury:t.jury,xv:t.xv||[],skip:t.skip,grids:t.grids,odds:{sel:0,tabs:[newOdds(name,type)]},saved:false}}
 function ensurePages(s){var df=[["Semi-final 1","semi"],["Semi-final 2","semi"],["Grand final","final"]];
 if(!Array.isArray(s.pages)||!s.pages.length){s.pages=df.map(function(x,i){return{name:x[0],d:null}});s.pg=0}
 if(!(s.pg>=0&&s.pg<s.pages.length))s.pg=0;
