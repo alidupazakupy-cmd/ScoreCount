@@ -189,7 +189,7 @@ td.self{background:var(--gs,#4b2a8a)}
       <div class="btns" id="otabs" style="margin:0 0 8px"></div>
       <div class="btns" style="margin:0 0 12px;align-items:center"><input type="text" id="oname" maxlength="24" aria-label="Tab name" style="max-width:200px"><button class="btn" id="oadds" type="button">+ Semi-final</button><button class="btn" id="oaddf" type="button">+ Grand final</button><button class="btn" id="odel" type="button">Delete tab</button></div>
       <div id="oqwrap" class="btns" style="margin:0 0 10px;align-items:center"><label for="oq" style="margin:0">Qualifiers (Q)</label><input type="number" id="oq" min="1" max="40" style="width:90px"></div>
-      <div id="omwrap" class="btns" style="margin:0 0 10px;align-items:center"><label for="omodel" style="margin:0">Final odds model</label><select id="omodel" style="width:auto"><option value="soft">Inflated (softmax)</option><option value="prop">Proportional</option></select><label for="ok" style="margin:0">Inflation k</label><input type="number" id="ok" min="0" max="10" step="any" style="width:90px"></div>
+      <div id="omwrap" class="btns" style="margin:0 0 10px;align-items:center"><label for="omodel" style="margin:0">Odds model</label><select id="omodel" style="width:auto"><option value="soft">Inflated (softmax)</option><option value="prop">Proportional</option></select><label for="ok" style="margin:0">Inflation k</label><input type="number" id="ok" min="0" max="10" step="any" style="width:90px"></div>
       <div class="btns" style="margin:0 0 8px"><button class="btn" id="oall" type="button">Select all</button><button class="btn" id="onone" type="button">Unselect all</button></div>
       <p class="hint" style="margin:0 0 8px">Tick the countries that belong in this list. Next to each flag type your ratings from 0 to 10 separated by commas – the average is calculated from them. When every ticked country is filled in, the percentages appear. Semi-final: chance to qualify, scaled so all countries together add up to Q × 100% (e.g. 10 qualifiers = 1000%). Grand final: winner odds inflated with a softmax of the averages (k adjustable; the better averages get disproportionately more), always adds up to 100%.</p>
       <div id="oin"></div>
@@ -485,9 +485,9 @@ function oddsPcts(t,R){var P={},rows=R.rows,n=rows.length,sum=rows.reduce(functi
 if(t.type!=="semi"){if(t.model==="prop"){rows.forEach(function(x){P[x.k]=sum?x.p.avg/sum*100:0});return P}
 var mx=Math.max.apply(null,rows.map(function(x){return x.p.avg})),kk=t.k>=0?t.k:KCAL,ws=0;
 rows.forEach(function(x){var w=Math.exp(kk*(x.p.avg-mx));P[x.k]=w;ws+=w});rows.forEach(function(x){P[x.k]=P[x.k]/ws*100});return P}
-var rem=Math.min(t.q,n)*100,free=rows.slice();
-for(var it=0;it<=n&&free.length;it++){var fs=free.reduce(function(a,x){return a+x.p.avg},0),c=fs?rem/fs:rem/free.length,
-val=function(x){return fs?x.p.avg*c:c},over=free.filter(function(x){return val(x)>100});
+var rem=Math.min(t.q,n)*100,free=rows.slice(),sf=t.model!=="prop",mx2=Math.max.apply(null,rows.map(function(x){return x.p.avg})),kk2=t.k>=0?t.k:KCAL,wt=function(x){return sf?Math.exp(kk2*(x.p.avg-mx2)):x.p.avg};
+for(var it=0;it<=n&&free.length;it++){var fs=free.reduce(function(a,x){return a+wt(x)},0),c=fs?rem/fs:rem/free.length,
+val=function(x){return fs?wt(x)*c:c},over=free.filter(function(x){return val(x)>100});
 if(!over.length){free.forEach(function(x){P[x.k]=val(x)});break}
 over.forEach(function(x){P[x.k]=100;rem-=100});free=free.filter(function(x){return over.indexOf(x)<0})}
 rows.forEach(function(x){if(P[x.k]===undefined)P[x.k]=0});return P}
@@ -513,7 +513,7 @@ $("omodel").addEventListener("change",function(){ot().model=this.value==="prop"?
 $("ok").addEventListener("input",function(){var n=parseFloat(this.value);if(n>=0){ot().k=Math.min(10,n);oddsRefresh()}});
 $("ocl").addEventListener("click",function(){ot().gen={};save();renderGen()});
 function renderOtabs(){var O=S.odds;$("otabs").innerHTML=O.tabs.map(function(x,i){return'<button class="btn'+(i===O.sel?" main":"")+'" type="button" data-o="'+i+'">'+esc(x.name)+'</button>'}).join("")}
-function renderOdds(){ensureOdds();var t=ot();renderOtabs();$("oname").value=t.name;$("oqwrap").classList.toggle("hide",t.type!=="semi");$("oq").value=t.q;$("opp").value=t.pp;$("odev").value=t.dev;$("ok").value=t.k;$("omodel").value=t.model;$("omwrap").classList.toggle("hide",t.type!=="final");$("oin").innerHTML=S.names.map(function(nm,i){var k=norm(nm),on=t.off.indexOf(k)<0;
+function renderOdds(){ensureOdds();var t=ot();renderOtabs();$("oname").value=t.name;$("oqwrap").classList.toggle("hide",t.type!=="semi");$("oq").value=t.q;$("opp").value=t.pp;$("odev").value=t.dev;$("ok").value=t.k;$("omodel").value=t.model;$("oin").innerHTML=S.names.map(function(nm,i){var k=norm(nm),on=t.off.indexOf(k)<0;
 return'<div class="oin"><input type="checkbox" data-ok="'+i+'"'+(on?" checked":"")+' aria-label="Include '+esc(dn(nm))+'"><span class="nm"><i class="fl">'+fh(nm)+'</i> '+esc(dn(nm))+'</span><input type="text" data-oi="'+i+'" value="'+esc(t.r[k]||"")+'" placeholder="Ratings 0–10, e.g. 3, 10, 5, 0" '+(on?"":"disabled ")+'aria-label="Ratings for '+esc(dn(nm))+'"><span class="oa hint" data-oa="'+i+'"></span></div>'}).join("");
 oddsLive()}
 function oddsLive(){var t=ot();S.names.forEach(function(nm,i){var a=document.querySelector('[data-oa="'+i+'"]'),inp=document.querySelector('[data-oi="'+i+'"]');if(!a||!inp)return;
@@ -525,7 +525,7 @@ var sum=R.rows.reduce(function(a,x){return a+x.p.avg},0),P=oddsPcts(t,R),o=R.row
 h='<div class="ohead'+(semi?"":" nq")+'"><span>#</span><span>Country</span><span>Avg</span><span>%</span>'+(semi?"<span></span>":"")+'</div>';
 o.forEach(function(x,r){var pc=P[x.k];
 h+='<div class="orow'+(semi?"":" nq")+(semi&&r===q-1&&r<o.length-1?" cut":"")+'"><span class="rk">'+(r+1)+'</span><span class="nm"><i class="fl">'+fh(x.nm)+'</i> '+esc(dn(x.nm))+'</span><span class="a">'+x.p.avg.toFixed(2)+'</span><span class="p">'+fmtPct(pc)+'</span>'+(semi?'<span class="q '+(r<q?'yes">Q':'no">NQ')+'</span>':"")+'</div>'});
-h+='<p class="hint">'+(semi?'Odds are scaled so that all countries together add up to Q × 100% ('+(Math.min(t.q,o.length)*100)+'%), max 100% per country.':(t.model==="prop"?'Percentage = country average ÷ sum of all averages ('+sum.toFixed(2)+').':'Winner odds = exp(k × average) ÷ sum over all countries, k = '+t.k+'. Adds up to 100%.'))+'</p>';el.innerHTML=h}
+h+='<p class="hint">'+(semi?(t.model==="prop"?'Odds are scaled so that all countries together add up to Q × 100% ('+(Math.min(t.q,o.length)*100)+'%), max 100% per country.':'Qualification odds = exp(k × average), k = '+t.k+', scaled so that all countries together add up to Q × 100% ('+(Math.min(t.q,o.length)*100)+'%), max 100% per country.'):(t.model==="prop"?'Percentage = country average ÷ sum of all averages ('+sum.toFixed(2)+').':'Winner odds = exp(k × average) ÷ sum over all countries, k = '+t.k+'. Adds up to 100%.'))+'</p>';el.innerHTML=h}
 $("otabs").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-o]");if(!b)return;S.odds.sel=+b.dataset.o;save();renderOdds()});
 $("oname").addEventListener("input",function(){var t=ot();t.name=this.value.slice(0,24)||("Tab "+(S.odds.sel+1));save();renderOtabs()});
 $("oq").addEventListener("input",function(){var n=parseInt(this.value,10);if(n>0){ot().q=n;save();renderOddsRes();renderGen()}});
