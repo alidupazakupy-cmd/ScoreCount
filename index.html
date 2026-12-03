@@ -189,6 +189,7 @@ td.self{background:var(--gs,#4b2a8a)}
 <div class="btns pgb" id="pgtabsB" style="margin:0 0 10px"></div>
 <div class="btns" id="gtabs2" style="margin:0 0 12px"></div>
 <div class="btns" style="margin:0 0 12px;align-items:end"><div><label for="gl">Lines</label><input type="color" id="gl"></div><div><label for="gh">Header</label><input type="color" id="gh"></div><div><label for="gb">Background</label><input type="color" id="gb"></div><div><label for="gs">Own country</label><input type="color" id="gs"></div><label class="btn" id="gimg" style="position:relative;display:inline-block;cursor:pointer;overflow:hidden">Colors from image<input type="file" id="gimgf" accept="image/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label><button class="btn" id="gpaste" type="button">Paste image</button><span id="gimgm" class="hint" style="align-self:center;margin:0"></span><button class="btn" id="gres" type="button">Default colors</button><button class="btn" id="gpng" type="button">Download PNG</button></div>
+<div id="gtitle" style="font-weight:800;font-size:1.3rem;margin:0 0 10px;font-family:var(--ff)"></div>
 <div class="gridw" id="grid"></div></div>
     <div class="panel" id="oddsPanel" style="margin-top:14px"><h2>Odds – ratings</h2>
       <div class="btns" id="otabs" style="margin:0 0 8px"></div>
@@ -315,7 +316,9 @@ if(d.self)h+='<td class="self"></td>';
 else if(d.l)h+='<td class="l"><i class="fl">'+d.fh+'</i> '+esc(d.t)+'</td>';
 else h+='<td'+(d.h?' class="hc'+(d.b?' b':'')+'"':'')+'>'+d.t+'</td>'});h+='</tr>'});
 return h+'</tbody></table>'}
-function grid(){$("grid").innerHTML=gridHtml(gridModel());$("gridPanel").classList.remove("hide");sizeGrid()}
+function gridTitle(){var g=S.grids[SEL],pn=(S.pages&&S.pages[S.pg]&&S.pages[S.pg].name)||"",lb=VIEW==="combined"?"Combined":(isTele(g)?"Televoting":isNeg(g)?"Minus points":"Jury voting");
+return S.title+(pn?" | "+pn:" |")+" - "+lb}
+function grid(){$("gtitle").textContent=gridTitle();$("grid").innerHTML=gridHtml(gridModel());$("gridPanel").classList.remove("hide");sizeGrid()}
 function sizeGrid(){var g=$("grid"),t=g.querySelector("table");if(!t)return;var av=g.clientWidth||900,U={cn:1.15,cp:6.2,ct:2,cj:1.55,ce:1.55,cv:1,cg:2},cols=[].slice.call(t.querySelectorAll("col")),u=0,R=Math.round;
 cols.forEach(function(c){u+=U[c.className]});var cs=Math.max(28,Math.min(60,Math.floor(av/u)));g.style.setProperty("--cs",cs+"px");
 var sum=0;cols.forEach(function(c){var w=R(cs*U[c.className]);c.style.width=w+"px";sum+=w});t.style.width=sum+"px"}
@@ -445,7 +448,7 @@ hd=M.cols.map(function(c){var fg=c.k==="vot"&&c.f,vt=c.k==="vot"&&!c.f;return fg
 withFonts(allFlags(),function(){var vfs=R(cw*.42),mc=document.createElement("canvas").getContext("2d"),mw=0;mc.font='800 '+vfs+'px '+FF;
 M.cols.forEach(function(c){if(c.k==="vot"&&!c.f)mw=Math.max(mw,mc.measureText(c.t).width)});
 var hh=Math.max(R(cw*1.13),Math.ceil(mw)+18);
-savePng(drawTable(Object.assign({},pal(),{title:S.title,w:w,hh:hh,rh:cw,fs:R(cw*.5),nfs:R(cw*.58),vfs:vfs,hdr:hd,rows:M.rows})),M.comb?"voting-grid-combined.png":"voting-grid.png")})}
+savePng(drawTable(Object.assign({},pal(),{title:gridTitle(),w:w,hh:hh,rh:cw,fs:R(cw*.5),nfs:R(cw*.58),vfs:vfs,hdr:hd,rows:M.rows})),M.comb?"voting-grid-combined.png":"voting-grid.png")})}
 $("gpng").addEventListener("click",gridPng);
 $("dlProj").addEventListener("click",function(){commitGrid();var j=JSON.stringify(S);if(DL)DL.save({filename:"scoreboard-project.json",data:j}).catch(function(){});else{$("pasteJ").value=j;$("lmsg").textContent="Copy this text and save it as a .json file (e.g. in Notepad)."}});
 function loadProject(txt){var m=$("lmsg");try{var o=JSON.parse(txt);if(!o||!Array.isArray(o.names)||o.names.length<3)throw 0;var n=o.names.length;
