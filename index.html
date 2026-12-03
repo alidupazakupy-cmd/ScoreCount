@@ -182,7 +182,7 @@ td.self{background:var(--gs,#4b2a8a)}
     </div>
     <div class="panel">
       <h2>Save project</h2>
-      <div class="btns"><button class="btn" id="dlProj" type="button">Save project (.json)</button><button class="btn" id="upBtn" type="button">Upload JSON</button><input type="file" id="ldProj" accept=".json,application/json,text/plain" hidden></div>
+      <div class="btns"><button class="btn" id="dlProj" type="button">Save project (.json)</button><button class="btn main" id="dlJson" type="button">Download JSON</button><button class="btn" id="upBtn" type="button">Upload JSON</button><input type="file" id="ldProj" accept=".json,application/json,text/plain" hidden></div>
       <div style="margin-top:10px"><label for="pasteJ">…or paste project JSON here (you can also drop a .json file on this box)</label><textarea id="pasteJ" style="min-height:90px" placeholder="{ ... }"></textarea><div class="btns"><button class="btn" id="pasteBtn" type="button">Load pasted JSON</button></div><p class="hint" id="lmsg"></p></div>
     </div>
     <div class="panel hide" id="gridPanel" style="margin-top:14px"><h2>Voting grid</h2>
@@ -453,6 +453,10 @@ function ok(g){return g&&Array.isArray(g.jury)&&g.jury.length===n&&Array.isArray
 if(Array.isArray(o.grids)&&o.grids.length){if(!o.grids.every(ok))throw 0}else if(!ok(o))throw 0;
 o.v3=true;ensureGrids(o);ensurePages(o);S=o;SEL=0;VIEW="grid";save();fillSetup();prev();renderOdds();renderPages();if(!S.saved)$("gridPanel").classList.add("hide");m.textContent="Project loaded: "+S.names.length+" participants, "+S.grids.length+" grid"+(S.grids.length>1?"s":"")+"."}catch(x){m.textContent="This is not a valid project file."}}
 function readFile(f){if(!f)return;var rd=new FileReader();rd.onload=function(){loadProject(rd.result)};rd.readAsText(f)}
+$("dlJson").addEventListener("click",function(){commitGrid();var j=JSON.stringify(S,null,1),m=$("lmsg");
+try{var bl=new Blob([j],{type:"application/json"}),u=URL.createObjectURL(bl),a=document.createElement("a"),t=new Date(),nm="scoreboard-project-"+t.getFullYear()+("0"+(t.getMonth()+1)).slice(-2)+("0"+t.getDate()).slice(-2)+".json";
+a.href=u;a.download=nm;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(u)},4000);m.textContent="Downloaded "+nm+"."}
+catch(e){$("pasteJ").value=j;m.textContent="Download is blocked here. Copy this text and save it as a .json file."}});
 $("upBtn").addEventListener("click",function(){$("ldProj").click()});
 $("ldProj").addEventListener("change",function(e){readFile(e.target.files[0]);e.target.value=""});
 $("pasteBtn").addEventListener("click",function(){loadProject($("pasteJ").value)});
