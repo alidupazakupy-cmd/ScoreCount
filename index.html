@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ScoreCount</title>
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="shortcut icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="favicon.png">
+<link rel="icon" type="image/png" href="karta.png">
+<link rel="shortcut icon" type="image/png" href="karta.png">
+<link rel="apple-touch-icon" href="karta.png">
 <style>
-:root{--bg:#f4f2f8;--surface:#fff;--ink:#1b1530;--muted:#6b6483;--line:#d9d3e8;--c1:#e6007e;--c2:#00a6d6;--on:#fff;
+:root{--bg:#f7f5f4;--surface:#fff;--ink:#1b1620;--muted:#6c6670;--line:#ddd8d6;--c1:#ff7a18;--c2:#e91e63;--on:#fff;--grad:linear-gradient(135deg,var(--c1),var(--c2));
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#120c24;--surface:#1d1536;--ink:#f1ecff;--muted:#a79fc4;--line:#352a58}}
-:root[data-theme="dark"]{--bg:#120c24;--surface:#1d1536;--ink:#f1ecff;--muted:#a79fc4;--line:#352a58}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f0e11;--surface:#1a181d;--ink:#f4f1f5;--muted:#a8a2b0;--line:#34303a}}
+:root[data-theme="dark"]{--bg:#0f0e11;--surface:#1a181d;--ink:#f4f1f5;--muted:#a8a2b0;--line:#34303a}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo","Segoe UI",system-ui,sans-serif;font-size:16px}
+body{margin:0;background:var(--bg);background:radial-gradient(900px 420px at 8% -8%,color-mix(in srgb,var(--c1) 16%,transparent),transparent),radial-gradient(800px 420px at 100% 0,color-mix(in srgb,var(--c2) 14%,transparent),transparent),var(--bg);background-attachment:fixed;color:var(--ink);font-family:"Archivo","Segoe UI",system-ui,sans-serif;font-size:16px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--c2);outline-offset:2px}
 .wrap{max-width:900px;margin:0 auto;padding:18px 14px 60px}
-h1{margin:0 0 4px;font-size:1.9rem;letter-spacing:-.5px;background:linear-gradient(90deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{margin:0 0 4px;font-size:1.9rem;letter-spacing:-.5px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 p.sub{margin:0 0 18px;color:var(--muted)}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
 .panel h2{margin:0 0 10px;font-size:1.1rem}
@@ -31,7 +31,7 @@ textarea{min-height:190px;resize:vertical}
 .colors{display:flex;gap:12px;align-items:end}
 input[type=color]{width:56px;height:38px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .btn{border:1px solid var(--line);background:var(--surface);padding:9px 15px;border-radius:8px;font-weight:600}
-.btn.main{background:linear-gradient(90deg,var(--c1),var(--c2));color:var(--on);border:0}
+.btn.main{background:var(--grad);color:var(--on);border:0}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .slot{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:center;margin-bottom:6px}
 .slot b{text-align:right;color:var(--c1)}
@@ -39,7 +39,7 @@ input[type=color]{width:56px;height:38px;padding:2px;border:1px solid var(--line
 .status{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .status strong{font-size:1.25rem}
 .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:12px}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c2));transition:width .3s}
+.bar i{display:block;height:100%;width:0;background:var(--grad);transition:width .3s}
 #board{position:relative}
 .row{position:absolute;left:0;right:0;height:40px;display:grid;grid-template-columns:34px 1fr 52px 52px 66px;align-items:center;gap:6px;padding:0 10px 0 0;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--c1);border-radius:8px;transition:transform .7s cubic-bezier(.3,.7,.2,1)}
 .row .rk{text-align:center;font-weight:800;color:var(--muted)}
@@ -51,7 +51,7 @@ input[type=color]{width:56px;height:38px;padding:2px;border:1px solid var(--line
 .row .pop{position:absolute;right:76px;top:-10px;background:var(--c1);color:var(--on);font-weight:800;padding:1px 8px;border-radius:999px;font-size:.9rem;pointer-events:none}
 .head{display:grid;grid-template-columns:34px 1fr 52px 52px 66px;gap:6px;padding:0 10px 4px 0;color:var(--muted);font-size:.8rem;text-align:right}
 .head span:nth-child(2){text-align:left}
-.win{margin:14px 0;padding:14px;text-align:center;font-size:1.4rem;font-weight:800;border-radius:12px;color:var(--on);background:linear-gradient(90deg,var(--c1),var(--c2))}
+.win{margin:14px 0;padding:14px;text-align:center;font-size:1.4rem;font-weight:800;border-radius:12px;color:var(--on);background:var(--grad)}
 input[type=number]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .gridw{overflow-x:auto}
 #gridPanel{width:min(1500px,calc(100vw - 28px));position:relative;left:50%;transform:translateX(-50%)}
@@ -66,7 +66,7 @@ td.l .fl{font-size:1.3em;line-height:1;vertical-align:-.12em}
 th.v{padding:6px 2px;font-size:clamp(.8rem,1.6vw,1.3rem)}
 th.v span{display:block;margin:0 auto 4px;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
 th.v i{display:block}
-td.self{background:var(--gs,#4b2a8a)}
+td.self{background:var(--gs,var(--c1))}
 #ttl,#grid,#show{font-family:var(--ff,"Archivo","Segoe UI",system-ui,sans-serif)}
 #grid table{width:auto;margin:0 auto}
 #grid th{width:auto}
@@ -95,7 +95,7 @@ td.self{background:var(--gs,#4b2a8a)}
 .orow .a,.orow .p{text-align:right;font-variant-numeric:tabular-nums}
 .orow .p{font-weight:800}
 .orow .q{text-align:center;font-weight:800;border-radius:999px;padding:1px 0;font-size:.85rem}
-.orow .q.yes{background:linear-gradient(90deg,var(--c1),var(--c2));color:var(--on)}
+.orow .q.yes{background:var(--grad);color:var(--on)}
 .orow .q.no{color:var(--muted);border:1px solid var(--line)}
 .orow.drw{grid-template-columns:34px 1fr}
 .drw-h{margin:0 0 8px;font-size:1rem;color:var(--c1)}
@@ -117,11 +117,45 @@ td.self{background:var(--gs,#4b2a8a)}
 .qx{accent-color:#e5484d;margin-left:2px}
 .qxd{opacity:.55;text-decoration:line-through}
 .hide{display:none}
+.sec-hide{display:none!important}
+.stick{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--bg);background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:16px;padding:6px;margin:0 0 8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs .btn{flex:1 1 auto;text-align:center}
+.tabs .btn.on{background:var(--grad);color:var(--on);border:0}
+details.fold{border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:0 0 12px;background:var(--bg)}
+details.fold>summary{cursor:pointer;font-weight:700}
+details.fold[open]>summary{margin-bottom:10px}
+.thg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:0 0 14px}
+.thb{height:64px;border:0;border-radius:12px;font-weight:800;display:flex;align-items:flex-end;padding:8px 10px;text-align:left;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.thb.sel{outline:3px solid var(--ink);outline-offset:2px}
+.btn{transition:transform .15s cubic-bezier(.2,.8,.2,1),box-shadow .2s,filter .2s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.06);box-shadow:0 4px 12px rgba(0,0,0,.14)}
+.btn:active{transform:scale(.95);box-shadow:none}
+@keyframes secIn{from{opacity:0;translate:var(--dx,0px) 14px;scale:.985}to{opacity:1;translate:0 0;scale:1}}
+.sec-in{animation:secIn .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms)}
+@keyframes tabPop{0%{transform:scale(.9)}55%{transform:scale(1.06)}100%{transform:none}}
+.tabs .btn.on{animation:tabPop .4s cubic-bezier(.2,.9,.25,1.2)}
+@keyframes rowIn{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+#grid.swap tbody tr{animation:rowIn .42s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*18ms)}
+@keyframes cardIn{0%{opacity:0;transform:perspective(700px) rotateX(-80deg) translateY(24px) scale(.9)}60%{opacity:1}100%{opacity:1;transform:none}}
+.qc.qin{animation:cardIn .65s cubic-bezier(.2,.9,.25,1.12) both;animation-delay:calc(var(--i,0)*150ms);transform-origin:50% 100%}
+@keyframes flipRv{0%{transform:perspective(700px) rotateY(90deg) scale(.9)}100%{transform:none}}
+@keyframes glowQ{0%{box-shadow:0 0 0 0 rgba(42,157,143,.75)}100%{box-shadow:0 0 0 20px rgba(42,157,143,0)}}
+.qc.rvl{animation:flipRv .55s cubic-bezier(.2,.9,.25,1.2) both}
+.qc.q.rvl{animation:flipRv .55s cubic-bezier(.2,.9,.25,1.2) both,glowQ .9s ease-out .35s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sub{font-size:.95rem;font-weight:800;margin:16px 0 8px;color:var(--c1)}
 .vchk{display:inline-flex;align-items:center;gap:4px;margin:0 12px 6px 0;color:var(--ink);font-size:.9rem}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <h1>ScoreCount</h1>
+  <div class="panel" style="padding:10px 14px;margin-bottom:10px">
+    <div class="btns pgb" id="pgtabsA" style="margin:0 0 8px"></div>
+    <div class="btns" style="margin:0;align-items:center"><input type="text" id="pgname" maxlength="24" aria-label="Page name" style="max-width:200px"><button class="btn" id="pgadd" type="button">+ Page</button><button class="btn" id="pgdel" type="button">Delete page</button></div>
+  </div>
+  <div class="stick"><div class="tabs" id="secTabs"></div></div>
 
   <div id="setup">
     <div class="panel">
@@ -130,17 +164,11 @@ td.self{background:var(--gs,#4b2a8a)}
         <div>
           <label for="title">Contest name</label>
           <input type="text" id="title" maxlength="40">
-          <div class="colors" style="margin-top:12px">
-            <div><label for="c1">Color 1</label><input type="color" id="c1"></div>
-            <div><label for="c2">Color 2</label><input type="color" id="c2"></div>
-          </div>
           <label for="fsel" style="margin-top:12px">Font</label>
           <select id="fsel"></select>
           <div class="btns" style="margin:8px 0 0"><button class="btn" id="floc" type="button">My computer fonts</button><button class="btn" id="fup" type="button">Upload font file</button><input type="file" id="fupf" accept=".ttf,.otf,.woff,.woff2" hidden></div>
           <input type="text" id="ftype" placeholder="…or type an installed font name" maxlength="60" style="margin-top:8px">
           <p class="hint" id="fmsg"></p>
-          <label for="scale" style="margin-top:12px">Points scale of the selected grid (comma-separated)</label>
-          <input type="text" id="scale">
         </div>
         <div>
           <label for="names">Participants (one per line, 3 to 250)</label>
@@ -155,30 +183,48 @@ td.self{background:var(--gs,#4b2a8a)}
 
     <div class="panel">
       <h2>Voting grids</h2>
-      <div class="btns pgb" id="pgtabsA" style="margin:0 0 8px"></div>
-      <div class="btns" style="margin:0 0 8px;align-items:center"><input type="text" id="pgname" maxlength="24" aria-label="Page name" style="max-width:200px"><button class="btn" id="pgadd" type="button">+ Page</button><button class="btn" id="pgdel" type="button">Delete page</button></div>
       <div class="btns" id="gtabs" style="margin:0 0 8px"></div>
       <div class="btns" style="margin:0 0 12px;align-items:center"><input type="text" id="gname" maxlength="24" aria-label="Grid name" style="max-width:200px"><button class="btn" id="gadd" type="button">+ Jury grid</button><button class="btn" id="gaddt" type="button">+ Televote</button><button class="btn" id="gaddn" type="button">+ Minus points</button><button class="btn" id="gdel" type="button">Delete grid</button></div>
-      <p class="hint" style="margin:0 0 10px">A televote tab works exactly like a jury grid (its own voters and scale), but in “Combined” its voters are hidden and only the televote result is shown next to the full jury grid. In a new televote tab nobody votes yet: add voters below. A “Minus points” tab is optional: pick a participant and type how many minus points it gets (or switch to percent of potential minus points – more than 100% is allowed). They are subtracted from the total, and in “Combined” they appear as their own column with negative values. Leave it empty and nothing changes.</p>
-      <div id="poolBox" style="margin:0 0 14px"><label>Who takes part in this page (untick a country that is not in this semi-final: it disappears from the grid, votes and odds; tick it to bring it back)</label>
-      <div class="btns" style="margin:0 0 8px"><button class="btn" id="poolall" type="button">Select all</button></div>
-      <div id="poolList" style="margin-bottom:4px"></div><p class="hint" id="poolmsg" style="margin:4px 0 0"></p></div>
-      <div id="juryEdit"><label>Who votes in this grid (untick a participant to stop them voting; they can still receive points)</label>
-      <div class="btns" style="margin:0 0 8px"><button class="btn" id="vall" type="button">Select all</button><button class="btn" id="vnone" type="button">Unselect all</button></div>
-      <div id="vparts" style="margin-bottom:6px"></div>
-      <label for="xvname" style="margin-top:8px">Extra voters (not participants)</label>
-      <div class="btns" style="margin:0 0 6px"><input type="text" id="xvname" maxlength="30" placeholder="Voter name" style="max-width:220px"><button class="btn" id="xvadd" type="button">Add voter</button></div>
-      <div id="xvlist" style="margin-bottom:12px"></div>
-      <label for="voter">Voter</label>
-      <select id="voter"></select>
-      <div id="slots" style="margin-top:10px"></div>
-      <p class="hint">Picking an entry that already received points from this voter swaps the two.</p></div>
-      <div id="negEdit" class="hide"><label for="nmode">How do you enter minus points?</label>
-      <div class="btns" style="margin:0 0 8px;align-items:end"><select id="nmode" style="width:auto"><option value="pts">Points (e.g. 5 = −5 pts)</option><option value="pct">Percent of potential minus points</option></select>
-      <div id="nbasew"><label for="nbase">Potential minus points (= 100%)</label><input type="number" id="nbase" min="1" step="any" style="width:140px"></div></div>
-      <p class="hint" id="nhint" style="margin:0 0 8px"></p>
-      <div id="nlist"></div></div>
-      <div class="btns"><button class="btn main" id="saveV" type="button">Save votes</button><button class="btn" id="rand" type="button">Randomize jury votes</button><button class="btn" id="clr" type="button">Clear jury votes</button></div>
+      <details class="fold"><summary>What are the grid types?</summary>
+        <p class="hint" style="margin:0">Jury grid: every participant is also a voter and gives points from the scale to the others. Televote: works like a jury grid (own voters and scale), but in “Combined” its voters are hidden and only the televote result is shown; in a new televote tab nobody votes yet. Minus points: pick a participant and type how many minus points it gets (or a percent of the potential minus points – more than 100% is allowed). They are subtracted from the total and shown as their own column in “Combined”. Leave it empty and nothing changes.</p></details>
+      <details class="fold" id="poolBox"><summary>Who takes part in this page</summary>
+        <p class="hint" style="margin:0 0 8px">Untick a country that is not in this semi-final: it disappears from the grid, votes and odds. Tick it to bring it back.</p>
+        <div class="btns" style="margin:0 0 8px"><button class="btn" id="poolall" type="button">Select all</button></div>
+        <div id="poolList" style="margin-bottom:4px"></div><p class="hint" id="poolmsg" style="margin:4px 0 0"></p></details>
+      <div id="scaleBox" style="margin:0 0 12px"><label for="scale">Points scale of this grid (comma-separated)</label><input type="text" id="scale"></div>
+      <div id="juryEdit">
+        <details class="fold"><summary>Who votes in this grid</summary>
+          <p class="hint" style="margin:0 0 8px">Untick a participant to stop them voting (they can still receive points).</p>
+          <div class="btns" style="margin:0 0 8px"><button class="btn" id="vall" type="button">Select all</button><button class="btn" id="vnone" type="button">Unselect all</button></div>
+          <div id="vparts" style="margin-bottom:6px"></div>
+          <label for="xvname" style="margin-top:8px">Extra voters (not participants)</label>
+          <div class="btns" style="margin:0 0 6px"><input type="text" id="xvname" maxlength="30" placeholder="Voter name" style="max-width:220px"><button class="btn" id="xvadd" type="button">Add voter</button></div>
+          <div id="xvlist"></div></details>
+        <div class="sub">Enter votes</div>
+        <label for="voter">Voter</label>
+        <select id="voter"></select>
+        <div id="slots" style="margin-top:10px"></div>
+        <p class="hint">Picking an entry that already received points from this voter swaps the two.</p>
+      </div>
+      <div id="negEdit" class="hide"><div class="sub">Minus points</div><label for="nmode">How do you enter minus points?</label>
+        <div class="btns" style="margin:0 0 8px;align-items:end"><select id="nmode" style="width:auto"><option value="pts">Points (e.g. 5 = −5 pts)</option><option value="pct">Percent of potential minus points</option></select>
+        <div id="nbasew"><label for="nbase">Potential minus points (= 100%)</label><input type="number" id="nbase" min="1" step="any" style="width:140px"></div></div>
+        <p class="hint" id="nhint" style="margin:0 0 8px"></p>
+        <div id="nlist"></div></div>
+      <div class="btns"><button class="btn main" id="saveV" type="button">Save votes</button><button class="btn" id="rand" type="button">Randomize jury votes</button><button class="btn" id="clr" type="button">Clear votes</button></div>
+    </div>
+    <div class="panel">
+      <h2>Theme</h2>
+      <div class="sub" style="margin-top:0">Color theme</div>
+      <div class="thg" id="thGrid"></div>
+      <div class="sub">Custom gradient</div>
+      <div class="colors" style="margin-bottom:8px"><div><label for="c1">Color 1</label><input type="color" id="c1"></div><div><label for="c2">Color 2</label><input type="color" id="c2"></div><button class="btn" id="thSwap" type="button">Swap colors</button></div>
+      <div id="thPrev" style="height:16px;border-radius:999px;background:var(--grad);margin:8px 0 6px"></div>
+      <div class="sub">Appearance</div>
+      <div class="btns" id="thMode" style="margin:0"><button class="btn" type="button" data-mode="auto">Auto</button><button class="btn" type="button" data-mode="light">Light</button><button class="btn" type="button" data-mode="dark">Dark</button></div>
+      <div class="sub">Voting grid</div>
+      <div class="btns" style="margin:0"><button class="btn" id="thGridBtn" type="button">Match grid colors to theme</button></div>
+      <p class="hint">The grid keeps its own colors (Votes &amp; grid → Grid colors). This button copies the theme into the grid header, lines and own-country cell.</p>
     </div>
     <div class="panel">
       <h2>Save project</h2>
@@ -186,9 +232,11 @@ td.self{background:var(--gs,#4b2a8a)}
       <div style="margin-top:10px"><label for="pasteJ">…or paste project JSON here (you can also drop a .json file on this box)</label><textarea id="pasteJ" style="min-height:90px" placeholder="{ ... }"></textarea><div class="btns"><button class="btn" id="pasteBtn" type="button">Load pasted JSON</button></div><p class="hint" id="lmsg"></p></div>
     </div>
     <div class="panel hide" id="gridPanel" style="margin-top:14px"><h2>Voting grid</h2>
-<div class="btns pgb" id="pgtabsB" style="margin:0 0 10px"></div>
 <div class="btns" id="gtabs2" style="margin:0 0 12px"></div>
-<div class="btns" style="margin:0 0 12px;align-items:end"><div><label for="gl">Lines</label><input type="color" id="gl"></div><div><label for="gh">Header</label><input type="color" id="gh"></div><div><label for="gb">Background</label><input type="color" id="gb"></div><div><label for="gs">Own country</label><input type="color" id="gs"></div><label class="btn" id="gimg" style="position:relative;display:inline-block;cursor:pointer;overflow:hidden">Colors from image<input type="file" id="gimgf" accept="image/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label><button class="btn" id="gpaste" type="button">Paste image</button><span id="gimgm" class="hint" style="align-self:center;margin:0"></span><button class="btn" id="gres" type="button">Default colors</button><button class="btn" id="gpng" type="button">Download PNG</button></div>
+<div class="btns" style="margin:0 0 10px"><button class="btn main" id="gpng" type="button">Download PNG</button></div>
+<details class="fold"><summary>Grid colors</summary>
+<div class="btns" style="margin:0;align-items:end"><div><label for="gl">Lines</label><input type="color" id="gl"></div><div><label for="gh">Header</label><input type="color" id="gh"></div><div><label for="gb">Background</label><input type="color" id="gb"></div><div><label for="gs">Own country</label><input type="color" id="gs"></div><label class="btn" id="gimg" style="position:relative;display:inline-block;cursor:pointer;overflow:hidden">Colors from image<input type="file" id="gimgf" accept="image/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label><button class="btn" id="gpaste" type="button">Paste image</button><button class="btn" id="gres" type="button">Default colors</button></div>
+<p id="gimgm" class="hint" style="margin:8px 0 0"></p></details>
 <div id="gtitle" style="font-weight:800;font-size:1.3rem;margin:0 0 10px;font-family:var(--ff)"></div>
 <div class="gridw" id="grid"></div></div>
     <div class="panel" id="oddsPanel" style="margin-top:14px"><h2>Odds – ratings</h2>
@@ -197,25 +245,26 @@ td.self{background:var(--gs,#4b2a8a)}
       <div id="oqwrap" class="btns" style="margin:0 0 10px;align-items:center"><label for="oq" style="margin:0">Qualifiers (Q)</label><input type="number" id="oq" min="1" max="250" style="width:90px"></div>
       <div id="omwrap" class="btns" style="margin:0 0 10px;align-items:center"><label for="omodel" style="margin:0">Odds model</label><select id="omodel" style="width:auto"><option value="soft">Inflated (softmax)</option><option value="prop">Proportional</option></select><label for="ok" style="margin:0">Inflation k</label><input type="number" id="ok" min="0" max="10" step="any" style="width:90px"></div>
       <div class="btns" style="margin:0 0 8px"><button class="btn" id="oall" type="button">Select all</button><button class="btn" id="onone" type="button">Unselect all</button></div>
-      <p class="hint" style="margin:0 0 8px">Tick the countries that belong in this list. Next to each flag type your ratings from 0 to 10 separated by commas – the average is calculated from them. When every ticked country is filled in, the percentages appear. Semi-final: chance to qualify, scaled so all countries together add up to Q × 100% (e.g. 10 qualifiers = 1000%). Grand final: winner odds inflated with a softmax of the averages (k adjustable; the better averages get disproportionately more), always adds up to 100%.</p>
+      <details class="fold"><summary>How it works</summary><p class="hint" style="margin:0">Tick the countries that belong in this list. Next to each flag type your ratings from 0 to 10 separated by commas – the average is calculated from them. When every ticked country is filled in, the percentages appear. Semi-final: chance to qualify, scaled so all countries together add up to Q × 100% (e.g. 10 qualifiers = 1000%). Grand final: winner odds inflated with a softmax of the averages (k adjustable; the better averages get disproportionately more), always adds up to 100%.</p></details>
       <div id="oin"></div>
       <h2 style="margin-top:14px">Result</h2><div id="ores"></div>
       <h2 style="margin-top:18px">Random results</h2>
-      <p class="hint" style="margin:0 0 8px">Generates points for every ticked country from its odds. The more deviation, the more the points can differ from the odds (upsets, swapped places). 0% = points follow the odds exactly. Works once all ratings are filled in.</p>
+      <details class="fold"><summary>How it works</summary><p class="hint" style="margin:0">Generates points for every ticked country from its odds. The more deviation, the more the points can differ from the odds (upsets, swapped places). 0% = points follow the odds exactly. Works once all ratings are filled in.</p></details>
       <div class="btns" style="margin:0 0 10px;align-items:end"><div><label for="opp">Points per 1% of odds</label><input type="number" id="opp" min="0" step="any" style="width:140px"></div><div><label for="odev">Deviation from odds (%)</label><input type="number" id="odev" min="0" max="100" step="any" style="width:140px"></div><button class="btn main" id="ogen" type="button">Generate results</button><button class="btn" id="ocl" type="button">Clear</button></div>
       <div id="ogres"></div>
     </div>
     <div class="panel" id="annPanel" style="margin-top:14px">
       <h2>Qualifier announcement</h2>
-      <p class="hint" style="margin:0 0 8px">First square = Q (qualified), the rest are NQ. Red square = exclude the country completely (it is never drawn, even if it is ticked as Q). “Draw 3” shows 3 random countries that were not drawn yet and one of them is always a Q (the other two are random). Click a country to reveal if it qualified. “Reset” brings everyone back.</p>
+      <details class="fold"><summary>How it works</summary><p class="hint" style="margin:0">First square = Q (qualified), the rest are NQ. Red square = exclude the country completely (it is never drawn, even if it is ticked as Q). “Draw 3” shows 3 random countries that were not drawn yet and one of them is always a Q (the other two are random). Click a country to reveal if it qualified. “Reset” brings everyone back.</p></details>
       <div class="btns" style="margin:0 0 6px"><button class="btn" id="qclear" type="button">Clear all Q</button><button class="btn" id="qxclr" type="button">Clear exclusions</button></div>
       <div id="qlist" style="margin-bottom:10px"></div>
+      <label class="vchk" style="margin:0 0 8px"><input type="checkbox" id="qauto" checked> Reset automatically on every draw</label>
       <div class="btns"><button class="btn main" id="qdraw" type="button">Draw 3</button><button class="btn" id="qrev" type="button">Reveal all</button><button class="btn" id="qreset" type="button">Reset</button></div>
       <p class="hint" id="qmsg" style="margin:6px 0"></p>
       <div id="qres"></div>
     </div>
     <div class="panel" id="drawPanel" style="margin-top:14px"><h2>Semi-final &amp; Grand final draw</h2>
-      <p class="hint" style="margin:0 0 8px">Add a list of countries (one per line). Press “Draw semi-finals” and they are split randomly into Semi-final 1 and Semi-final 2 (if the number is odd, Semi-final 1 gets one more). “Draw Grand final” puts all countries from the list in a random running order.</p>
+      <details class="fold"><summary>How it works</summary><p class="hint" style="margin:0">Add a list of countries (one per line). Press “Draw semi-finals” and they are split randomly into Semi-final 1 and Semi-final 2 (if the number is odd, Semi-final 1 gets one more). “Draw Grand final” puts all countries from the list in a random running order.</p></details>
       <textarea id="dtxt" style="min-height:150px" placeholder="Poland&#10;Sweden&#10;Italy&#10;..."></textarea>
       <div class="btns"><select id="dpick" aria-label="Choose a country" style="flex:1;min-width:140px"></select><button class="btn" id="dadd" type="button">Add country</button><button class="btn" id="dpart" type="button">Load participants</button></div>
       <div class="btns"><button class="btn main" id="ddraw" type="button">Draw semi-finals</button><button class="btn main" id="ddrawf" type="button">Draw Grand final</button><button class="btn" id="dcopy" type="button">Copy text</button><button class="btn" id="dclr" type="button">Clear</button></div>
@@ -232,8 +281,8 @@ var DEF=["Poland","Sweden","Italy","Ukraine","Spain","France","Norway","Finland"
 var SEL=0,VIEW="grid",S=load();
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function load(){try{var r=localStorage.getItem(KEY);if(r){var s=JSON.parse(r);if(s&&s.names&&s.jury){if(!s.v3){var e0=mm(s);s.jury=s.names.map(function(){var a=[];for(var i=0;i<e0;i++)a.push(-1);return a});s.v3=true;s.saved=false}ensureGrids(s);ensurePages(s);return s}}}catch(e){}
-var s={title:"Scoreboard",c1:"#e6007e",c2:"#00a6d6",scale:PTS.slice(),saved:false,v3:true,names:DEF.slice()};gen(s);ensureGrids(s);ensurePages(s);return s}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var s=JSON.parse(r);if(s&&s.names&&s.jury){if(!s.v3){var e0=mm(s);s.jury=s.names.map(function(){var a=[];for(var i=0;i<e0;i++)a.push(-1);return a});s.v3=true;s.saved=false}ensureGrids(s);ensurePages(s);ensureTheme(s);return s}}}catch(e){}
+var s={title:"Scoreboard",c1:"#ff7a18",c2:"#e91e63",themeV:1,mode:"auto",scale:PTS.slice(),saved:false,v3:true,names:DEF.slice()};gen(s);ensureGrids(s);ensurePages(s);ensureTheme(s);return s}
 function save(){commitGrid();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function mm(s){return Math.min(s.scale.length,s.names.length-1)}
 function gen(s,rnd){var n=s.names.length,m=mm(s),st=s.names.map(function(){return Math.random()});
@@ -244,8 +293,17 @@ s.xv=(s.xv||[]).map(function(x){var mx=Math.min(s.scale.length,n);return{name:x.
 if(!Array.isArray(s.skip))s.skip=[]}
 function voters(g){var out=[];S.names.forEach(function(nm,i){if((g.skip||[]).indexOf(norm(nm))<0)out.push({name:nm,p:i,row:(g.jury||[])[i]||[]})});(g.xv||[]).forEach(function(x,j){out.push({name:x.name,p:-1,x:j,row:x.votes||[]})});return out}
 function vm(g,extra){return Math.min(g.scale.length,S.names.length-(extra?0:1))}
-function applyTheme(){var r=document.documentElement.style;r.setProperty("--c1",S.c1);r.setProperty("--c2",S.c2);r.setProperty("--gl",S.gl||"#2a9d8f");if(S.gh)r.setProperty("--ght",lum(S.gh)>140?"#111":"#fff");else r.removeProperty("--ght");r.setProperty("--gs",S.gs||"#4b2a8a");if(S.gh)r.setProperty("--gh",S.gh);else r.removeProperty("--gh");if(S.gb){r.setProperty("--gb",S.gb);var q=parseInt(S.gb.slice(1),16),L=((q>>16)*299+((q>>8)&255)*587+(q&255)*114)/1000;r.setProperty("--gt",L>140?"#111":"#fff")}else{r.removeProperty("--gb");r.removeProperty("--gt")}$("gb").value=S.gb||"#1d1536";$("gl").value=S.gl||"#2a9d8f";$("gs").value=S.gs||"#4b2a8a";$("gh").value=S.gh||"#1d1536";}
-function fillSetup(){$("title").value=S.title;$("c1").value=S.c1;$("c2").value=S.c2;$("names").value=S.names.join("\n");$("scale").value=S.scale.join(", ");fillVoters();applyFont();fillFonts();renderTabs();$("gname").value=S.grids[SEL].name;if(S.saved)grid();applyTheme();if($("dtxt"))dFill()}
+function ensureTheme(s){if(!s.themeV){if(String(s.c1).toLowerCase()==="#e6007e"&&String(s.c2).toLowerCase()==="#00a6d6"){s.c1="#ff7a18";s.c2="#e91e63"}s.themeV=1}if(s.mode!=="light"&&s.mode!=="dark")s.mode="auto"}
+function rgbOf(h){var q=parseInt(String(h).slice(1),16);return[(q>>16)&255,(q>>8)&255,q&255]}
+function mix2(a,b,t){var x=rgbOf(a),y=rgbOf(b);return toHex([x[0]+(y[0]-x[0])*t,x[1]+(y[1]-x[1])*t,x[2]+(y[2]-x[2])*t])}
+function isDark(){return S.mode==="dark"||(S.mode!=="light"&&!!window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}
+try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){if(S.mode==="auto")applyTheme()})}catch(e){}
+function applyTheme(){var r=document.documentElement.style;
+var dk=isDark(),tint=mix2(S.c1,S.c2,.5);
+r.setProperty("--bg",mix2(dk?"#0f0e11":"#f7f5f4",tint,dk?.08:.06));r.setProperty("--surface",mix2(dk?"#1a181d":"#ffffff",tint,dk?.11:.03));r.setProperty("--line",mix2(dk?"#34303a":"#ddd8d6",tint,dk?.28:.2));
+r.setProperty("--ink",dk?"#f4f1f5":"#1b1620");r.setProperty("--muted",dk?"#a8a2b0":"#6c6670");
+r.setProperty("--on",(lum(S.c1)+lum(S.c2))/2>165?"#1b1530":"#fff");if(S.mode==="light"||S.mode==="dark")document.documentElement.setAttribute("data-theme",S.mode);else document.documentElement.removeAttribute("data-theme");r.setProperty("--c1",S.c1);r.setProperty("--c2",S.c2);r.setProperty("--gl",S.gl||S.c2);if(S.gh)r.setProperty("--ght",lum(S.gh)>140?"#111":"#fff");else r.removeProperty("--ght");r.setProperty("--gs",S.gs||S.c1);if(S.gh)r.setProperty("--gh",S.gh);else r.removeProperty("--gh");if(S.gb){r.setProperty("--gb",S.gb);var q=parseInt(S.gb.slice(1),16),L=((q>>16)*299+((q>>8)&255)*587+(q&255)*114)/1000;r.setProperty("--gt",L>140?"#111":"#fff")}else{r.removeProperty("--gb");r.removeProperty("--gt")}$("gb").value=S.gb||r.getPropertyValue("--surface").trim();$("gl").value=S.gl||S.c2;$("gs").value=S.gs||S.c1;$("gh").value=S.gh||r.getPropertyValue("--surface").trim();}
+function fillSetup(){$("title").value=S.title;$("c1").value=S.c1;$("c2").value=S.c2;$("names").value=S.names.join("\n");$("scale").value=S.scale.join(", ");fillVoters();applyFont();fillFonts();renderTabs();$("gname").value=S.grids[SEL].name;if(S.saved)grid();applyTheme();if($("dtxt"))dFill();renderTheme()}
 function fillVoters(){var v=$("voter"),cur=+v.value||0,vs=voters(S);
 v.innerHTML=vs.length?vs.map(function(o,i){return'<option value="'+i+'">'+esc(dn(o.name))+(o.p<0?' (extra)':'')+'</option>'}).join(""):'<option value="">– no voters –</option>';
 if(vs.length)v.value=Math.min(cur,vs.length-1);fillVoterUI();fillSlots();negUI()}
@@ -323,16 +381,18 @@ function sizeGrid(){var g=$("grid"),t=g.querySelector("table");if(!t)return;var 
 cols.forEach(function(c){u+=U[c.className]});var cs=Math.max(28,Math.min(60,Math.floor(av/u)));g.style.setProperty("--cs",cs+"px");
 var sum=0;cols.forEach(function(c){var w=R(cs*U[c.className]);c.style.width=w+"px";sum+=w});t.style.width=sum+"px"}
 window.addEventListener("resize",function(){if(S.saved)sizeGrid()});
-var CODES="AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW".split(" "),CM=null,DN={};
+var CODES="AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW IC EA AC TA CP DG EU GB-ENG GB-SCT GB-WLS".split(" "),CM=null,DN={},
+XN={IC:{en:"Canary Islands",pl:"Wyspy Kanaryjskie"},EA:{en:"Ceuta & Melilla",pl:"Ceuta i Melilla"},AC:{en:"Ascension Island",pl:"Wyspa Wniebowstąpienia"},TA:{en:"Tristan da Cunha",pl:"Tristan da Cunha"},CP:{en:"Clipperton Island",pl:"Clipperton"},DG:{en:"Diego Garcia",pl:"Diego Garcia"},EU:{en:"European Union",pl:"Unia Europejska"},"GB-ENG":{en:"England",pl:"Anglia"},"GB-SCT":{en:"Scotland",pl:"Szkocja"},"GB-WLS":{en:"Wales",pl:"Walia"}};
 function norm(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim()}
-function cname(c,l){if(c==="XK")return l==="pl"?"Kosowo":"Kosovo";try{if(!DN[l])DN[l]=new Intl.DisplayNames([l],{type:"region"});return DN[l].of(c)||c}catch(e){return c}}
-function flag(c){return String.fromCodePoint(127397+c.charCodeAt(0),127397+c.charCodeAt(1))}
+function cname(c,l){if(XN[c])return XN[c][l==="pl"?"pl":"en"];if(c==="XK")return l==="pl"?"Kosowo":"Kosovo";try{if(!DN[l])DN[l]=new Intl.DisplayNames([l],{type:"region"});return DN[l].of(c)||c}catch(e){return c}}
+function tagCps(c){var t=c.replace("-","").toLowerCase(),a=[127988];for(var i=0;i<t.length;i++)a.push(917504+t.charCodeAt(i));a.push(917631);return a}
+function flag(c){if(c.length>2)return String.fromCodePoint.apply(null,tagCps(c));return String.fromCodePoint(127397+c.charCodeAt(0),127397+c.charCodeAt(1))}
 function cmap(){if(CM)return CM;CM={};var al={"czech republic":"CZ","turkey":"TR","palestine":"PS","macedonia":"MK","uk":"GB","usa":"US","holandia":"NL","czechy":"CZ","turcja":"TR","palestyna":"PS","macedonia polnocna":"MK"};
 CODES.forEach(function(c){CM[norm(cname(c,"en"))]=c;CM[norm(cname(c,"pl"))]=c});for(var k in al)CM[k]=al[k];return CM}
 function fl(name){var c=cmap()[norm(name)];return c?flag(c):""}
 var NATIVE=(function(){try{var cv=document.createElement("canvas");cv.width=cv.height=40;var x=cv.getContext("2d",{willReadFrequently:true});x.font='28px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textBaseline="top";x.fillStyle="#000";x.fillText("\uD83C\uDDF5\uD83C\uDDF1",0,2);var d=x.getImageData(0,0,40,40).data;for(var i=0;i<d.length;i+=4)if(d[i+3]>40&&(Math.abs(d[i]-d[i+1])>25||Math.abs(d[i+1]-d[i+2])>25))return true;return false}catch(e){return true}})();
 var FURL="https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/",FC={};
-function fimg(name){var c=cmap()[norm(name)];if(!c)return"";return FURL+[127397+c.charCodeAt(0),127397+c.charCodeAt(1)].map(function(n){return n.toString(16)}).join("-")+".png"}
+function fimg(name){var c=cmap()[norm(name)];if(!c)return"";return FURL+(c.length>2?tagCps(c):[127397+c.charCodeAt(0),127397+c.charCodeAt(1)]).map(function(n){return n.toString(16)}).join("-")+".png"}
 function fh(name){var e=fl(name);if(!e||NATIVE)return e;return'<img class="fi" alt="'+e+'" src="'+fimg(name)+'">'}
 function flagImg(x,name,px,py,sz){var im=FC[fimg(name)];if(im&&im.naturalWidth)x.drawImage(im,px,py,sz,sz)}
 function loadFlags(names){if(NATIVE)return Promise.resolve();return Promise.all(names.map(function(n){var u=fimg(n);if(!u||FC[u])return null;return new Promise(function(r){var im=new Image();im.crossOrigin="anonymous";im.onload=im.onerror=r;im.src=u;FC[u]=im})}))}
@@ -422,7 +482,7 @@ var DL=null,EF='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-ser
 try{if(window.claude&&claude.use)claude.use("downloads").then(function(d){DL=d;if(d)document.querySelectorAll(".dl").forEach(function(b){b.classList.remove("hide")})}).catch(function(){})}catch(e){}
 function lum(h){var q=parseInt(h.slice(1),16);return((q>>16)*299+((q>>8)&255)*587+(q&255)*114)/1000}
 function pal(){var cs=getComputedStyle(document.documentElement),g=function(k){return cs.getPropertyValue(k).trim()},ink=g("--ink")||"#111",bg=g("--bg")||"#fff",sf=g("--surface")||"#fff";
-return{ink:ink,bg:bg,line:S.gl||"#2a9d8f",self:S.gs||"#4b2a8a",head:S.gh||sf,cell:S.gb||bg,hink:S.gh?(lum(S.gh)>140?"#111":"#fff"):ink,txt:S.gb?(lum(S.gb)>140?"#111":"#fff"):ink}}
+return{ink:ink,bg:bg,line:S.gl||S.c2,self:S.gs||S.c1,head:S.gh||sf,cell:S.gb||bg,hink:S.gh?(lum(S.gh)>140?"#111":"#fff"):ink,txt:S.gb?(lum(S.gb)>140?"#111":"#fff"):ink}}
 function drawTable(o){var sc=2,W=o.w.reduce(function(a,b){return a+b},0),T=o.title?64:0,k=o.fs||22,nk=o.nfs||k,H=T+o.hh+o.rows.length*o.rh,c=document.createElement("canvas");
 c.width=W*sc;c.height=H*sc;var x=c.getContext("2d");x.scale(sc,sc);x.fillStyle=o.bg;x.fillRect(0,0,W,H);
 if(o.title){x.fillStyle=o.ink;x.font='700 30px '+FF;x.textBaseline="middle";x.textAlign="left";x.fillText(o.title,14,T/2)}
@@ -454,7 +514,7 @@ $("dlProj").addEventListener("click",function(){commitGrid();var j=JSON.stringif
 function loadProject(txt){var m=$("lmsg");try{var o=JSON.parse(txt);if(!o||!Array.isArray(o.names)||o.names.length<3)throw 0;var n=o.names.length;
 function ok(g){return g&&Array.isArray(g.jury)&&g.jury.length===n&&Array.isArray(g.scale)}
 if(Array.isArray(o.grids)&&o.grids.length){if(!o.grids.every(ok))throw 0}else if(!ok(o))throw 0;
-o.v3=true;ensureGrids(o);ensurePages(o);S=o;SEL=0;VIEW="grid";save();fillSetup();prev();renderOdds();renderPages();if(!S.saved)$("gridPanel").classList.add("hide");m.textContent="Project loaded: "+S.names.length+" participants, "+S.grids.length+" grid"+(S.grids.length>1?"s":"")+"."}catch(x){m.textContent="This is not a valid project file."}}
+o.v3=true;ensureGrids(o);ensurePages(o);ensureTheme(o);S=o;SEL=0;VIEW="grid";save();fillSetup();prev();renderOdds();renderPages();if(!S.saved)$("gridPanel").classList.add("hide");m.textContent="Project loaded: "+S.names.length+" participants, "+S.grids.length+" grid"+(S.grids.length>1?"s":"")+"."}catch(x){m.textContent="This is not a valid project file."}}
 function readFile(f){if(!f)return;var rd=new FileReader();rd.onload=function(){loadProject(rd.result)};rd.readAsText(f)}
 $("dlJson").addEventListener("click",function(){commitGrid();var j=JSON.stringify(S,null,1),m=$("lmsg");
 try{var bl=new Blob([j],{type:"application/json"}),u=URL.createObjectURL(bl),a=document.createElement("a"),t=new Date(),nm="scoreboard-project-"+t.getFullYear()+("0"+(t.getMonth()+1)).slice(-2)+("0"+t.getDate()).slice(-2)+".json";
@@ -477,7 +537,8 @@ function commitGrid(){var g=S.grids&&S.grids[SEL];if(!g)return;g.scale=S.scale;g
 function loadGrid(i){SEL=i;var g=S.grids[i];S.scale=g.scale;S.jury=g.jury;S.xv=g.xv;S.skip=g.skip}
 function renderTabs(){var h=S.grids.map(function(g,i){return'<button class="btn'+(VIEW==="grid"&&i===SEL?" main":"")+'" type="button" data-g="'+i+'">'+esc(g.name)+'</button>'}).join("")+'<button class="btn'+(VIEW==="combined"?" main":"")+'" type="button" data-g="c">Combined</button>';
 $("gtabs").innerHTML=h;$("gtabs2").innerHTML=h}
-function syncGrid(){$("scale").value=S.scale.join(", ");$("gname").value=S.grids[SEL].name;fillVoters();renderTabs();if(S.saved)grid()}
+function swapAnim(){var g=$("grid");g.classList.remove("swap");[].slice.call(g.querySelectorAll("tbody tr")).forEach(function(r,i){r.style.setProperty("--i",Math.min(i,28))});void g.offsetWidth;g.classList.add("swap");clearTimeout(swapAnim.t);swapAnim.t=setTimeout(function(){g.classList.remove("swap")},1400)}
+function syncGrid(){$("scale").value=S.scale.join(", ");$("gname").value=S.grids[SEL].name;fillVoters();renderTabs();if(S.saved){grid();swapAnim()}}
 function pickTab(e){var b=e.target.closest&&e.target.closest("button[data-g]");if(!b)return;commitGrid();var v=b.dataset.g;if(v==="c")VIEW="combined";else{VIEW="grid";loadGrid(+v)}save();syncGrid()}
 $("gtabs").addEventListener("click",pickTab);$("gtabs2").addEventListener("click",pickTab);
 $("gname").addEventListener("input",function(){S.grids[SEL].name=this.value.slice(0,24)||("Grid "+(SEL+1));save();renderTabs();if(S.saved)grid()});
@@ -486,7 +547,7 @@ $("gadd").addEventListener("click",function(){addGrid("jury")});$("gaddt").addEv
 var delT=null;$("gdel").addEventListener("click",function(){var b=this;if(S.grids.length<2){b.textContent="Need at least 1 grid";setTimeout(function(){b.textContent="Delete grid"},1800);return}
 if(!delT){b.textContent="Click again to delete";delT=setTimeout(function(){delT=null;b.textContent="Delete grid"},2500);return}
 clearTimeout(delT);delT=null;b.textContent="Delete grid";commitGrid();S.grids.splice(SEL,1);VIEW="grid";loadGrid(Math.min(SEL,S.grids.length-1));save();syncGrid()});
-function negUI(){var g=S.grids[SEL],n=isNeg(g);$("juryEdit").classList.toggle("hide",n);$("rand").classList.toggle("hide",n);$("negEdit").classList.toggle("hide",!n);if(!n)return;
+function negUI(){var g=S.grids[SEL],n=isNeg(g);$("juryEdit").classList.toggle("hide",n);$("rand").classList.toggle("hide",n);$("scaleBox").classList.toggle("hide",n);$("negEdit").classList.toggle("hide",!n);if(!n)return;
 var o=g.neg,pct=o.mode==="pct";$("nmode").value=o.mode;$("nbase").value=o.base;$("nbasew").classList.toggle("hide",!pct);
 $("nhint").textContent=pct?"Type a percentage for each participant (can be more than 100%). 100% = "+o.base+" minus points. Leave empty for no minus points.":"Type how many minus points each participant gets. Leave empty for none.";
 $("nlist").innerHTML=S.names.map(function(nm,i){var k=norm(nm),v=o.v[k];return'<div class="oin"><span class="nm"><i class="fl">'+fh(nm)+'</i> '+esc(dn(nm))+'</span><input type="number" step="any" class="oa" style="width:110px" data-nk="'+i+'" value="'+(v===undefined||v===""?"":esc(v))+'" placeholder="'+(pct?"%":"pts")+'" aria-label="Minus '+(pct?"percent":"points")+' for '+esc(dn(nm))+'"><span class="hint" data-nr="'+i+'" style="margin:0;min-width:70px"></span></div>'}).join("");nres()}
@@ -495,6 +556,16 @@ $("nlist").addEventListener("input",function(e){var i=e.target.dataset.nk;if(i==
 $("nmode").addEventListener("change",function(){var g=S.grids[SEL];g.neg.mode=this.value==="pct"?"pct":"pts";g.neg.v={};save();negUI();if(S.saved)grid()});
 $("nbase").addEventListener("input",function(){var n=parseFloat(this.value),g=S.grids[SEL];if(n>0){g.neg.base=n;save();negUI2();if(S.saved)grid()}});
 function negUI2(){var g=S.grids[SEL];$("nhint").textContent="Type a percentage for each participant (can be more than 100%). 100% = "+g.neg.base+" minus points. Leave empty for no minus points.";nres()}
+var THEMES=[["Sunset","#ff7a18","#e91e63"],["Lava","#ff512f","#dd2476"],["Mango","#ffb347","#ff5f6d"],["Rose Gold","#f093fb","#f5576c"],["Berry","#8e2de2","#ff2e93"],["Neon","#ff00cc","#3333ff"],["Eurovision","#e6007e","#00a6d6"],["Aurora","#00c9a7","#7c4dff"],["Ocean","#00b4db","#3a47d5"],["Midnight","#4776e6","#8e54e9"],["Mint","#11998e","#38ef7d"]];
+function thSel(){var a=String(S.c1).toLowerCase(),b=String(S.c2).toLowerCase();[].slice.call(document.querySelectorAll("#thGrid .thb")).forEach(function(x){x.classList.toggle("sel",x.dataset.a===a&&x.dataset.b===b)})}
+function renderTheme(){if(!$("thGrid"))return;$("thGrid").innerHTML=THEMES.map(function(t){var tc=(lum(t[1])+lum(t[2]))/2>165?"#1b1530":"#fff";return'<button type="button" class="thb" data-a="'+t[1]+'" data-b="'+t[2]+'" style="background:linear-gradient(135deg,'+t[1]+','+t[2]+');color:'+tc+'">'+t[0]+'</button>'}).join("");
+$("c1").value=S.c1;$("c2").value=S.c2;[].slice.call(document.querySelectorAll("#thMode .btn")).forEach(function(b){b.classList.toggle("main",b.dataset.mode===S.mode)});thSel()}
+function thSet(a,b){S.c1=a;S.c2=b;$("c1").value=a;$("c2").value=b;applyTheme();save();thSel()}
+$("thGrid").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".thb");if(b)thSet(b.dataset.a,b.dataset.b)});
+["c1","c2"].forEach(function(id){$(id).addEventListener("input",thSel)});
+$("thSwap").addEventListener("click",function(){thSet(S.c2,S.c1)});
+$("thMode").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-mode]");if(!b)return;S.mode=b.dataset.mode;applyTheme();save();renderTheme()});
+$("thGridBtn").addEventListener("click",function(){S.gh=S.c1;S.gs=S.c2;S.gl=S.c2;applyTheme();save();if(S.saved)grid()});
 var KCAL=1.43;
 function newOdds(name,type){return{name:name,type:type,q:10,off:[],r:{}}}
 function ensureOdds(){if(!S.odds||!Array.isArray(S.odds.tabs)||!S.odds.tabs.length)S.odds={sel:0,tabs:[newOdds("Semi-final 1","semi")]};
@@ -617,12 +688,13 @@ if(on)S.out=S.out.filter(function(x){return x!==k});else if(S.out.indexOf(k)<0)S
 poolApply(want)});
 $("poolall").addEventListener("click",function(){poolEns();var all=S.pool.slice(0,MAXN);S.out=S.pool.slice(MAXN).map(norm);poolApply(all)});
 
+var annFresh=0,annJust=null;
 function annEns(){if(!S.ann||typeof S.ann!=="object"||!Array.isArray(S.ann.g)||!Array.isArray(S.ann.rv))S.ann={g:[],rv:[]};if(!Array.isArray(S.qual))S.qual=[];if(!Array.isArray(S.qx))S.qx=[];
 var nk=S.names.map(norm);S.qual=S.qual.filter(function(k){return nk.indexOf(k)>=0});S.qx=S.qx.filter(function(k){return nk.indexOf(k)>=0});
 S.ann.g=S.ann.g.map(function(g){return g.filter(function(k){return nk.indexOf(k)>=0})}).filter(function(g){return g.length});
 S.ann.rv=S.ann.rv.filter(function(k){return nk.indexOf(k)>=0});return S.ann}
 function annName(k){var n=S.names.filter(function(x){return norm(x)===k})[0];return n===undefined?k:n}
-function renderAnn(){var A=annEns(),nk=S.names.map(norm);
+function renderAnn(){var A=annEns(),nk=S.names.map(norm);if($("qauto"))$("qauto").checked=S.annReset!==false;
 $("qlist").innerHTML=S.names.map(function(nm){var k=norm(nm),x=S.qx.indexOf(k)>=0;return'<label class="vchk'+(x?' qxd':'')+'"><input type="checkbox" data-q="'+esc(k)+'" title="Qualified (Q)"'+(S.qual.indexOf(k)>=0?' checked':'')+'><input type="checkbox" class="qx" data-x="'+esc(k)+'" title="Exclude from the draw"'+(x?' checked':'')+'> <i class="fl">'+fh(nm)+'</i> '+esc(dn(nm))+'</label>'}).join("");
 var act=nk.filter(function(k){return S.qx.indexOf(k)<0}),used={},nd=0;
 A.g.forEach(function(g){g.forEach(function(k){used[k]=1;if(act.indexOf(k)>=0)nd++})});
@@ -633,9 +705,9 @@ if(aq.length<need)info+=" • need at least "+need+" Q so every group of 3 has o
 $("qmsg").textContent=info;
 var g=A.g[A.g.length-1];
 $("qres").innerHTML=!g?"":'<div class="qrow">'+g.map(function(k){var rv=A.rv.indexOf(k)>=0,q=S.qual.indexOf(k)>=0,nm=annName(k);
-return'<button type="button" class="qc '+(rv?(q?"q":"nq"):"hid")+'" data-qk="'+esc(k)+'"><i class="fl">'+fh(nm)+'</i> '+esc(dn(nm))+'<span class="qb">'+(rv?(q?"Q":"NQ"):"?")+'</span></button>'}).join("")+'</div>'}
+return'<button type="button" class="qc '+(rv?(q?"q":"nq"):"hid")+(annFresh?" qin":"")+(annJust===k||annJust==="*"?" rvl":"")+'" style="--i:'+g.indexOf(k)+'" data-qk="'+esc(k)+'"><i class="fl">'+fh(nm)+'</i> '+esc(dn(nm))+'<span class="qb">'+(rv?(q?"Q":"NQ"):"?")+'</span></button>'}).join("")+'</div>';annFresh=0;annJust=null}
 function annShuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
-function annDraw(){var A=annEns(),used={};A.g.forEach(function(g){g.forEach(function(k){used[k]=1})});
+function annDraw(){if(S.annReset!==false)S.ann={g:[],rv:[]};var A=annEns(),used={};A.g.forEach(function(g){g.forEach(function(k){used[k]=1})});
 var rem=S.names.map(norm).filter(function(k){return!used[k]&&S.qx.indexOf(k)<0});
 if(!rem.length){$("qmsg").textContent="Nobody left to draw. Press “Reset” to start again.";return}
 function isQ(k){return S.qual.indexOf(k)>=0}
@@ -646,14 +718,14 @@ annShuf(pool);while(grp.length<size&&pool.length)grp.push(pool.pop());
 if(qs.length-grp.filter(isQ).length>=left)best=grp}
 if(!best){var qq=qs.length?[qs[Math.floor(Math.random()*qs.length)]]:[],oth=annShuf(rem.filter(function(k){return qq.indexOf(k)<0&&!isQ(k)})),qo=annShuf(rem.filter(function(k){return qq.indexOf(k)<0&&isQ(k)}));
 best=qq.concat(oth).concat(qo).slice(0,size)}
-A.g.push(annShuf(best.slice()));save();renderAnn()}
-$("qdraw").addEventListener("click",annDraw);
-$("qrev").addEventListener("click",function(){var A=annEns(),g=A.g[A.g.length-1]||[];g.forEach(function(k){if(A.rv.indexOf(k)<0)A.rv.push(k)});save();renderAnn()});
+A.g.push(annShuf(best.slice()));save();annFresh=1;renderAnn()}
+$("qdraw").addEventListener("click",annDraw);$("qauto").addEventListener("change",function(){S.annReset=this.checked;save()});
+$("qrev").addEventListener("click",function(){var A=annEns(),g=A.g[A.g.length-1]||[];g.forEach(function(k){if(A.rv.indexOf(k)<0)A.rv.push(k)});save();annJust="*";renderAnn()});
 $("qreset").addEventListener("click",function(){S.ann={g:[],rv:[]};save();renderAnn()});
 $("qclear").addEventListener("click",function(){S.qual=[];save();renderAnn()});
 $("qxclr").addEventListener("click",function(){S.qx=[];save();renderAnn()});
 $("qlist").addEventListener("change",function(e){annEns();var t=e.target,k=t.dataset.q!==undefined?t.dataset.q:t.dataset.x;if(k===undefined)return;var arr=t.dataset.q!==undefined?S.qual:S.qx,i=arr.indexOf(k);if(t.checked&&i<0)arr.push(k);else if(!t.checked&&i>=0)arr.splice(i,1);save();renderAnn()});
-$("qres").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-qk]");if(!b)return;var A=annEns(),k=b.dataset.qk;if(A.rv.indexOf(k)<0)A.rv.push(k);save();renderAnn()});
+$("qres").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-qk]");if(!b)return;var A=annEns(),k=b.dataset.qk;if(A.rv.indexOf(k)<0){A.rv.push(k);annJust=k}save();renderAnn()});
 var PK=["names","scale","jury","xv","skip","grids","odds","saved","pool","out","qual","qx","ann"];
 function pgData(s,name,type){var t={names:s.names.slice(),scale:PTS.slice(),saved:false};gen(t);ensureGrids(t);
 return{qual:[],qx:[],ann:null,pool:t.names.slice(),out:[],names:t.names,scale:t.scale,jury:t.jury,xv:t.xv||[],skip:t.skip,grids:t.grids,odds:{sel:0,tabs:[newOdds(name,type)]},saved:false}}
@@ -667,7 +739,7 @@ function renderPages(){var h='<span class="hint" style="margin:0;align-self:cent
 [].slice.call(document.querySelectorAll(".pgb")).forEach(function(el){el.innerHTML=h});
 var n=$("pgname");if(n&&document.activeElement!==n)n.value=S.pages[S.pg].name}
 function pgLoad(n){PK.forEach(function(k){S[k]=n[k]});SEL=0;VIEW="grid";ensureGrids(S);if(!S.saved)S.saved=false;ensureOdds()}
-function pgRefresh(){fillSetup();prev();renderOdds();renderPages();if(!S.saved)$("gridPanel").classList.add("hide");else grid()}
+function pgRefresh(){fillSetup();prev();renderOdds();renderPages();if(!S.saved)$("gridPanel").classList.add("hide");else grid();if(window.animSec)window.animSec(0)}
 function pgSwitch(i){if(i===S.pg||!S.pages[i])return;commitGrid();var d={};PK.forEach(function(k){d[k]=S[k]});S.pages[S.pg].d=d;var n=S.pages[i].d;S.pages[i].d=null;S.pg=i;pgLoad(n);save();pgRefresh()}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-pg]");if(!b)return;
 var bar=b.closest(".pgb"),id=bar.id,y=bar.getBoundingClientRect().top;
@@ -684,6 +756,22 @@ clearTimeout(pgT);pgT=null;b.textContent="Delete page";commitGrid();
 var idx=S.pg,t=idx>0?idx-1:1,n=S.pages[t].d;S.pages.splice(idx,1);var ni=t>idx?t-1:t;S.pages[ni].d=null;S.pg=ni;pgLoad(n);save();pgRefresh()});
 fillSetup();fillPick();dInit();prev();renderOdds();renderPages();
 
+(function(){var SK=KEY+"-tab",TABS=[["setup","Setup"],["votes","Votes & grid"],["odds","Odds"],["ann","Announcement"],["draw","Draw"],["theme","Theme"],["project","Project"]],
+BYID={gridPanel:"votes",oddsPanel:"odds",annPanel:"ann",drawPanel:"draw"},BYH={"Settings":"setup","Voting grids":"votes","Save project":"project","Theme":"theme"},cur="votes";
+try{var sv0=localStorage.getItem(SK);if(sv0&&TABS.some(function(t){return t[0]===sv0}))cur=sv0}catch(e){}
+[].slice.call(document.querySelectorAll("#setup>.panel")).forEach(function(p){var h=p.querySelector("h2");p.dataset.sec=BYID[p.id]||BYH[h?h.textContent.trim():""]||"setup"});
+$("secTabs").innerHTML=TABS.map(function(t){return'<button class="btn" type="button" data-sec="'+t[0]+'">'+t[1]+'</button>'}).join("");
+var ORD=TABS.map(function(t){return t[0]});
+function animSec(dx){var i=0;[].slice.call(document.querySelectorAll("#setup>.panel")).forEach(function(p){if(p.classList.contains("sec-hide")||p.classList.contains("hide"))return;
+p.style.setProperty("--dx",(dx||0)+"px");p.style.setProperty("--d",(i++*70)+"ms");p.classList.remove("sec-in");void p.offsetWidth;p.classList.add("sec-in");
+p.addEventListener("animationend",function f(e){if(e.target!==p)return;p.classList.remove("sec-in");p.removeEventListener("animationend",f)})})}
+window.animSec=animSec;
+function show(sec,first){var pi=ORD.indexOf(cur),ni=ORD.indexOf(sec);cur=sec;[].slice.call(document.querySelectorAll("#setup>.panel")).forEach(function(p){p.classList.toggle("sec-hide",p.dataset.sec!==sec)});
+[].slice.call(document.querySelectorAll("#secTabs .btn")).forEach(function(b){b.classList.toggle("on",b.dataset.sec===sec)});
+try{localStorage.setItem(SK,sec)}catch(e){}
+if(sec==="votes"&&S.saved&&typeof sizeGrid==="function")sizeGrid();if(!first)animSec(ni>pi?44:ni<pi?-44:0)}
+$("secTabs").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-sec]");if(b){show(b.dataset.sec);window.scrollTo(0,0)}});
+show(cur,true)})();
 (function(){var CK="scoreboard-collapsed-v1",C={};try{C=JSON.parse(localStorage.getItem(CK)||"{}")||{}}catch(e){C={}}
 function sv(){try{localStorage.setItem(CK,JSON.stringify(C))}catch(e){}}
 [].slice.call(document.querySelectorAll("#setup>.panel")).forEach(function(p){var h=p.querySelector("h2");if(!h)return;h.classList.add("chd");
