@@ -844,49 +844,76 @@ h.addEventListener("click",tog);
 p.addEventListener("click",function(e){if(p.classList.contains("collapsed")&&e.target!==b)tog()});
 set(!!C[key])})})();
 
-/* ===== ACCOUNTS + SAVING TO GOOGLE DRIVE (via Google Apps Script) =====
+/* ===== ACCOUNTS + TEAMS + SAVING TO GOOGLE DRIVE (via Google Apps Script) =====
    Paste your web app URL (ends with /exec) between the quotes. Leave empty = old offline mode. */
 var API_URL="https://script.google.com/macros/s/AKfycbyOZxGmHlZeC295a9AsK7HxigNQSxqMDF5Oqze4XOuTsO-CP52XBLQ_JAr99Z2Gx1cA/exec";
-var CL={on:false,u:"",t:"",id:"",projects:[],dirty:false,saving:null,timer:null,loading:false,stat:""},SESS="scorecount-session-v1",authMode="login";
+var CL={on:false,u:"",t:"",id:"",team:"",teams:[],members:[],projects:[],v:0,dirty:false,saving:null,timer:null,loading:false,stat:"",bad:false},SESS="scorecount-session-v1",authMode="login";
 function cst(t,bad){CL.stat=t;CL.bad=!!bad;var e=$("cstat");if(e){e.textContent=t;e.style.color=bad?"#e5484d":""}}
 function hhmm(){return new Date().toTimeString().slice(0,5)}
-function api(a,b){var o={a:a,u:CL.u,t:CL.t};for(var k in b)o[k]=b[k];
-return fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}).then(function(r){return r.json()},function(){throw new Error("Cannot reach the server. Check your connection.")}).then(function(j){if(!j.ok){var e=new Error(j.error||"Server error");e.auth=!!j.auth;throw e}return j})}
+function api(a,b){var o={a:a,u:CL.u,t:CL.t,team:CL.team};for(var k in b)o[k]=b[k];
+return fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}).then(function(r){return r.json()},function(){throw new Error("Cannot reach the server. Check your connection.")}).then(function(j){if(!j.ok){var e=new Error(j.error||"Server error");e.auth=!!j.auth;e.conflict=!!j.conflict;e.v=j.v;e.by=j.by;throw e}return j})}
 function authShow(msg){document.body.classList.add("locked");$("auth").classList.remove("hide");$("amsg").textContent=msg||"";CL.on=false}
 function authMode_(m){authMode=m;$("acw").classList.toggle("hide",m!=="register");$("ago").textContent=m==="register"?"Create account":"Log in";$("asw").textContent=m==="register"?"Back to log in":"Create account";$("ap").setAttribute("autocomplete",m==="register"?"new-password":"current-password");$("amsg").textContent=""}
 function doAuth(){var u=$("au").value.trim(),p=$("ap").value;if(!u||!p){$("amsg").textContent="Enter name and password.";return}
 $("amsg").textContent="";$("ago").disabled=true;
-api(authMode,{u:u,p:p,code:$("ac").value.trim()}).then(function(j){CL.u=j.user;CL.t=j.token;$("ap").value="";try{localStorage.setItem(SESS,JSON.stringify({u:CL.u,t:CL.t}))}catch(e){}return startCloud()}).catch(function(e){$("amsg").textContent=e.message}).then(function(){$("ago").disabled=false})}
+api(authMode,{u:u,p:p,code:$("ac").value.trim(),team:""}).then(function(j){CL.u=j.user;CL.t=j.token;$("ap").value="";try{localStorage.setItem(SESS,JSON.stringify({u:CL.u,t:CL.t}))}catch(e){}return startCloud()}).catch(function(e){$("amsg").textContent=e.message}).then(function(){$("ago").disabled=false})}
 $("ago").addEventListener("click",doAuth);
 $("asw").addEventListener("click",function(){authMode_(authMode==="register"?"login":"register")});
 [$("au"),$("ap"),$("ac")].forEach(function(i){i.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();doAuth()}})});
+function handleErr(e){if(e&&e.auth)authShow(e.message);else alert(e&&e.message||"Error")}
 function cloudApply(o){CL.loading=true;try{if(!o||!Array.isArray(o.names))o=newState();o.v3=true;ensureGrids(o);ensurePages(o);ensureMaster(o);ensureTheme(o);S=o;SEL=0;VIEW="grid";pgRefresh()}finally{CL.loading=false}}
 function cloudDirty(){if(!CL.on||CL.loading||!CL.id)return;CL.dirty=true;cst("Unsaved changes…");clearTimeout(CL.timer);CL.timer=setTimeout(function(){doSave().catch(function(){})},2000)}
-function doSave(){clearTimeout(CL.timer);if(!CL.on||!CL.id)return Promise.resolve();
+function doSave(force){clearTimeout(CL.timer);if(!CL.on||!CL.id)return Promise.resolve();
 if(CL.saving)return CL.saving.then(function(){return CL.dirty?doSave():0});
-CL.dirty=false;cst("Saving…");
-CL.saving=api("save",{id:CL.id,data:S}).then(function(){CL.saving=null;cst(CL.dirty?"Unsaved changes…":"Saved ✓ "+hhmm())},function(e){CL.saving=null;CL.dirty=true;if(e.auth){authShow(e.message);throw e}cst("Save failed: "+e.message+" – retrying",1);CL.timer=setTimeout(function(){doSave().catch(function(){})},8000);throw e});
+CL.dirty=false;cst("Saving…");var id=CL.id;
+CL.saving=api("save",{id:id,data:S,v:CL.v,force:!!force}).then(function(j){CL.saving=null;CL.v=j.v;cst(CL.dirty?"Unsaved changes…":"Saved ✓ "+hhmm())},function(e){CL.saving=null;
+if(e.conflict){if(confirm((e.by||"Someone")+" saved a newer version of this table.\n\nOK = load their version (your latest changes are lost)\nCancel = keep yours and overwrite theirs")){CL.dirty=false;clearTimeout(CL.timer);return openProject(id,true)}CL.v=e.v;return doSave(true)}
+CL.dirty=true;if(e.auth){authShow(e.message);throw e}cst("Save failed: "+e.message+" – retrying",1);CL.timer=setTimeout(function(){doSave().catch(function(){})},8000);throw e});
 return CL.saving}
 function flushNow(){if(!CL.on)return Promise.resolve();clearTimeout(CL.timer);return CL.dirty||CL.saving?doSave():Promise.resolve()}
-function renderBar(){var b=$("cbar");b.classList.remove("hide");
-b.innerHTML='<div class="cb1"><b>👤 '+esc(CL.u)+'</b><span id="cstat" class="hint" style="margin:0"></span><span class="sp"></span><button class="btn" id="cout" type="button">Log out</button></div><div class="btns" style="margin:0">'+CL.projects.map(function(p){return'<button class="btn'+(p.id===CL.id?' main':'')+'" type="button" data-pj="'+p.id+'">'+esc(p.name)+'</button>'}).join("")+'<button class="btn" id="cnew" type="button">+ New table</button><button class="btn" id="cren" type="button">Rename</button><button class="btn" id="cdel" type="button">Delete</button></div>';
-var e=$("cstat");e.textContent=CL.stat;if(CL.bad)e.style.color="#e5484d"}
+function teamName(){var t=CL.teams.filter(function(x){return x.id===CL.team})[0];return t?t.name:""}
 function curName(){var p=CL.projects.filter(function(x){return x.id===CL.id})[0];return p?p.name:""}
-function openProject(id){return flushNow().then(function(){return api("get",{id:id})}).then(function(j){CL.id=id;try{localStorage.setItem(SESS+"-last-"+CL.u,id)}catch(e){}cloudApply(j.data);cst("Loaded ✓");renderBar();window.scrollTo(0,0)}).catch(function(e){if(e.auth)authShow(e.message);else alert(e.message)})}
-function newProject(name){return api("create",{name:name}).then(function(j){CL.projects=j.projects;CL.id=j.project.id;try{localStorage.setItem(SESS+"-last-"+CL.u,CL.id)}catch(e){}cloudApply(null);cst("New table");renderBar()})}
-function startCloud(){return api("list",{}).then(function(j){CL.projects=j.projects;CL.on=true;$("auth").classList.add("hide");document.body.classList.remove("locked");
-if(!CL.projects.length)return newProject("Table 1");
-var last="";try{last=localStorage.getItem(SESS+"-last-"+CL.u)||""}catch(e){}
-var id=CL.projects.some(function(p){return p.id===last})?last:CL.projects[0].id;return openProject(id)})}
+function renderBar(){var b=$("cbar");b.classList.remove("hide");
+var sp='<div class="btns" style="margin:0 0 8px"><button class="btn'+(CL.team?'':' main')+'" type="button" data-sp="">My tables</button>'+CL.teams.map(function(t){return'<button class="btn'+(CL.team===t.id?' main':'')+'" type="button" data-sp="'+esc(t.id)+'">👥 '+esc(t.name)+'</button>'}).join("")+'<button class="btn" id="tnew" type="button">+ Create team</button><button class="btn" id="tjoin" type="button">Join team</button></div>';
+var ti=CL.team?'<div class="cb1"><span class="hint" style="margin:0">Team <b>'+esc(teamName())+'</b> · members: '+esc(CL.members.join(", "))+'</span><span class="sp"></span><button class="btn" id="tinv" type="button">Invite code</button><button class="btn" id="tleave" type="button">Leave team</button></div>':'';
+b.innerHTML='<div class="cb1"><b>👤 '+esc(CL.u)+'</b><span id="cstat" class="hint" style="margin:0"></span><span class="sp"></span><button class="btn" id="cout" type="button">Log out</button></div>'+sp+ti+'<div class="btns" style="margin:0">'+CL.projects.map(function(p){return'<button class="btn'+(p.id===CL.id?' main':'')+'" type="button" data-pj="'+p.id+'">'+esc(p.name)+'</button>'}).join("")+'<button class="btn" id="cnew" type="button">+ New table</button><button class="btn" id="cren" type="button">Rename</button><button class="btn" id="cdel" type="button">Delete</button></div>';
+var e=$("cstat");e.textContent=CL.stat;if(CL.bad)e.style.color="#e5484d"}
+function lastKey(){return SESS+"-last-"+CL.u+"-"+(CL.team||"me")}
+function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function openProject(id,noFlush){return(noFlush?Promise.resolve():flushNow()).then(function(){return api("get",{id:id})}).then(function(j){CL.id=id;CL.v=j.v||0;store(lastKey(),id);cloudApply(j.data);cst("Loaded ✓");renderBar();window.scrollTo(0,0)}).catch(handleErr)}
+function newProject(name){return api("create",{name:name}).then(function(j){CL.projects=j.projects;CL.id=j.project.id;CL.v=0;store(lastKey(),CL.id);cloudApply(null);cst("New table");renderBar()})}
+function enterSpace(){if(!CL.projects.length)return newProject("Table 1").catch(handleErr);
+var last="";try{last=localStorage.getItem(lastKey())||""}catch(e){}
+var id=CL.projects.some(function(p){return p.id===last})?last:CL.projects[0].id;return openProject(id,true)}
+function switchSpace(team){return flushNow().then(function(){CL.team=team;CL.id="";return api("list",{})}).then(function(j){CL.projects=j.projects;CL.teams=j.teams||CL.teams;CL.members=j.members||[];store(SESS+"-space-"+CL.u,team);return enterSpace()}).catch(handleErr)}
+function startCloud(){CL.team="";CL.id="";return api("list",{}).then(function(j){CL.projects=j.projects;CL.teams=j.teams||[];CL.members=[];CL.on=true;$("auth").classList.add("hide");document.body.classList.remove("locked");
+var sp="";try{sp=localStorage.getItem(SESS+"-space-"+CL.u)||""}catch(e){}
+if(sp&&CL.teams.some(function(t){return t.id===sp}))return switchSpace(sp);
+return enterSpace()})}
 $("cbar").addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("button");if(!t)return;
 if(t.dataset.pj){if(t.dataset.pj!==CL.id)openProject(t.dataset.pj);return}
-var go=function(p){p.catch(function(x){if(x.auth)authShow(x.message);else alert(x.message)})};
+if(t.dataset.sp!==undefined){if(t.dataset.sp!==CL.team)switchSpace(t.dataset.sp);return}
+var go=function(p){p.catch(handleErr)};
 if(t.id==="cnew"){var n=prompt("Name of the new table:","Table "+(CL.projects.length+1));if(n===null)return;go(flushNow().then(function(){return newProject(n)}))}
 else if(t.id==="cren"){var r=prompt("New name:",curName());if(r===null||!r.trim())return;go(api("rename",{id:CL.id,name:r}).then(function(j){CL.projects=j.projects;renderBar()}))}
-else if(t.id==="cdel"){if(!confirm('Delete the table "'+curName()+'"? This cannot be undone.'))return;clearTimeout(CL.timer);CL.dirty=false;var did=CL.id;CL.id="";
-go(api("delete",{id:did}).then(function(j){CL.projects=j.projects;return CL.projects.length?openProject(CL.projects[0].id):newProject("Table 1")}))}
-else if(t.id==="cout"){go(flushNow().then(function(){return api("logout",{})}).catch(function(){}).then(function(){try{localStorage.removeItem(SESS)}catch(x){}location.reload()}))}});
-document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"&&CL.on&&CL.dirty)doSave().catch(function(){})});
+else if(t.id==="cdel"){if(!confirm('Delete the table "'+curName()+'"'+(CL.team?' for the whole team':'')+'? This cannot be undone.'))return;clearTimeout(CL.timer);CL.dirty=false;var did=CL.id;CL.id="";
+go(api("delete",{id:did}).then(function(j){CL.projects=j.projects;return enterSpace()}))}
+else if(t.id==="tnew"){var tn=prompt("Team name:","");if(!tn||!tn.trim())return;go(flushNow().then(function(){return api("team_create",{name:tn,team:""})}).then(function(j){CL.teams=j.teams;prompt("Team created! Send this invite code to your teammates (you can see it again with the Invite code button):",j.team.invite);return switchSpace(j.team.id)}))}
+else if(t.id==="tjoin"){var ic=prompt("Paste the invite code you got:","");if(!ic||!ic.trim())return;go(flushNow().then(function(){return api("team_join",{invite:ic,team:""})}).then(function(j){CL.teams=j.teams;return switchSpace(j.team.id)}))}
+else if(t.id==="tinv"){go(api("team_info",{}).then(function(j){prompt("Invite code for "+j.name+" (copy it and send it to teammates):",j.invite)}))}
+else if(t.id==="tleave"){if(!confirm('Leave the team "'+teamName()+'"? You will lose access to its tables.'))return;var lt=CL.team;go(flushNow().then(function(){return api("team_leave",{team:lt})}).then(function(j){CL.teams=j.teams;return switchSpace("")}))}
+else if(t.id==="cout"){go(flushNow().then(function(){return api("logout",{team:""})}).catch(function(){}).then(function(){try{localStorage.removeItem(SESS)}catch(x){}location.reload()}))}});
+/* pick up changes made by other people (every 15 s, only when you are not editing) */
+function pollTick(){if(!CL.on||!CL.id||CL.saving||CL.dirty||document.hidden)return;var team=CL.team,pid=CL.id;
+api("list",{}).then(function(j){if(!CL.on||team!==CL.team||pid!==CL.id||CL.dirty||CL.saving)return;var prev=JSON.stringify(CL.projects)+JSON.stringify(CL.members);
+CL.projects=j.projects;CL.teams=j.teams||CL.teams;if(j.members)CL.members=j.members;
+var cur=CL.projects.filter(function(p){return p.id===CL.id})[0];
+if(!cur){CL.id="";alert("This table was deleted by someone else.");return enterSpace()}
+if((cur.v||0)>CL.v){var a=document.activeElement,tag=a&&a.tagName;if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT"){cst("Newer version from "+(cur.by||"someone")+" – loads when you click away");return}
+return api("get",{id:pid}).then(function(g){if(CL.dirty||CL.saving||CL.id!==pid)return;CL.v=g.v||0;cloudApply(g.data);cst("Updated by "+(cur.by||"someone")+" "+hhmm());renderBar()})}
+if(JSON.stringify(CL.projects)+JSON.stringify(CL.members)!==prev)renderBar()}).catch(function(e){if(e&&e.auth)authShow(e.message)})}
+setInterval(pollTick,15000);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"&&CL.on&&CL.dirty)doSave().catch(function(){});if(document.visibilityState==="visible")pollTick()});
 window.addEventListener("beforeunload",function(e){if(CL.on&&(CL.dirty||CL.saving)){e.preventDefault();e.returnValue=""}});
 (function(){if(!API_URL)return;document.body.classList.add("locked");var ss=null;try{ss=JSON.parse(localStorage.getItem(SESS))}catch(e){}
 if(ss&&ss.u&&ss.t){CL.u=ss.u;CL.t=ss.t;startCloud().catch(function(e){CL.t="";authShow(e.auth?"":e.message)})}else authShow()})();
