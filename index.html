@@ -80,6 +80,11 @@ td.self{background:var(--gs,var(--c1))}
 #grid th.b,#grid td.b{font-weight:800}
 .fl{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-style:normal}
 .fi{width:1.15em;height:1.15em;vertical-align:-.2em;display:inline-block}
+.fi.ci{object-fit:cover;border-radius:22%}
+.imgrow{display:flex;align-items:center;gap:8px;margin:0 0 6px;flex-wrap:wrap}
+.imgrow .nm{flex:1 1 120px;min-width:100px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.imgrow img{width:36px;height:36px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.imgrow .ph{width:36px;height:36px;border-radius:8px;border:1px dashed var(--line);display:inline-block}
 .oin{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 .oin .nm{flex:1 1 130px;min-width:110px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .oin input[type=text]{flex:2 1 170px;width:auto;min-width:0}
@@ -175,6 +180,7 @@ details.fold[open]>summary{margin-bottom:10px}
           <textarea id="names"></textarea>
           <div class="btns" style="margin-top:6px"><select id="cpick" aria-label="Choose a country" style="flex:1;min-width:140px"></select><button class="btn" id="cadd" type="button">Add country</button></div>
           <p class="hint" id="fprev"></p>
+          <details class="fold" id="imgFold" style="margin-top:10px"><summary>Images for names without a flag</summary><p class="hint" style="margin:0 0 8px">If a name is not a country (so it has no flag), you can give it your own picture. It shows up in the grid, the odds, the draws and the PNG export.</p><div id="imgBox"></div></details>
           <details class="fold" id="poolBox" open style="margin-top:10px"><summary>Who takes part in: <span id="poolPg"></span></summary>
         <p class="hint" style="margin:0 0 8px">One list for all pages. Tick the countries that take part in the page selected above (Semi-final 1, Semi-final 2, Grand final…). Unticked countries disappear from that page's grid, votes and odds – on the other pages nothing changes.</p>
         <div class="btns" style="margin:0 0 8px"><button class="btn" id="poolall" type="button">Select all</button><button class="btn" id="poolnone" type="button">Unselect all</button></div>
@@ -390,17 +396,28 @@ function tagCps(c){var t=c.replace("-","").toLowerCase(),a=[127988];for(var i=0;
 function flag(c){if(c.length>2)return String.fromCodePoint.apply(null,tagCps(c));return String.fromCodePoint(127397+c.charCodeAt(0),127397+c.charCodeAt(1))}
 function cmap(){if(CM)return CM;CM={};var al={"czech republic":"CZ","turkey":"TR","palestine":"PS","macedonia":"MK","uk":"GB","usa":"US","holandia":"NL","czechy":"CZ","turcja":"TR","palestyna":"PS","macedonia polnocna":"MK"};
 CODES.forEach(function(c){CM[norm(cname(c,"en"))]=c;CM[norm(cname(c,"pl"))]=c});for(var k in al)CM[k]=al[k];return CM}
-function fl(name){var c=cmap()[norm(name)];return c?flag(c):""}
+function CI(name){var m=S&&S.imgs;return m&&!cmap()[norm(name)]?(m[norm(name)]||""):""}
+function fl(name){var c=cmap()[norm(name)];return c?flag(c):(CI(name)?"\uD83D\uDDBC":"")}
 var NATIVE=(function(){try{var cv=document.createElement("canvas");cv.width=cv.height=40;var x=cv.getContext("2d",{willReadFrequently:true});x.font='28px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textBaseline="top";x.fillStyle="#000";x.fillText("\uD83C\uDDF5\uD83C\uDDF1",0,2);var d=x.getImageData(0,0,40,40).data;for(var i=0;i<d.length;i+=4)if(d[i+3]>40&&(Math.abs(d[i]-d[i+1])>25||Math.abs(d[i+1]-d[i+2])>25))return true;return false}catch(e){return true}})();
 var FURL="https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/",FC={};
-function fimg(name){var c=cmap()[norm(name)];if(!c)return"";return FURL+(c.length>2?tagCps(c):[127397+c.charCodeAt(0),127397+c.charCodeAt(1)]).map(function(n){return n.toString(16)}).join("-")+".png"}
-function fh(name){var e=fl(name);if(!e||NATIVE)return e;return'<img class="fi" alt="'+e+'" src="'+fimg(name)+'">'}
+function fimg(name){var ci=CI(name);if(ci)return ci;var c=cmap()[norm(name)];if(!c)return"";return FURL+(c.length>2?tagCps(c):[127397+c.charCodeAt(0),127397+c.charCodeAt(1)]).map(function(n){return n.toString(16)}).join("-")+".png"}
+function fh(name){var e=fl(name);if(!e)return e;var ci=CI(name);if(ci)return'<img class="fi ci" alt="" src="'+ci+'">';if(NATIVE)return e;return'<img class="fi" alt="'+e+'" src="'+fimg(name)+'">'}
 function flagImg(x,name,px,py,sz){var im=FC[fimg(name)];if(im&&im.naturalWidth)x.drawImage(im,px,py,sz,sz)}
-function loadFlags(names){if(NATIVE)return Promise.resolve();return Promise.all(names.map(function(n){var u=fimg(n);if(!u||FC[u])return null;return new Promise(function(r){var im=new Image();im.crossOrigin="anonymous";im.onload=im.onerror=r;im.src=u;FC[u]=im})}))}
+function loadFlags(names){return Promise.all(names.map(function(n){var u=fimg(n);if(!u||FC[u]||(NATIVE&&!CI(n)))return null;return new Promise(function(r){var im=new Image();im.crossOrigin="anonymous";im.onload=im.onerror=r;im.src=u;FC[u]=im})}))}
 function dn(name){var c=cmap()[norm(name)];return c?cname(c,"en"):name}
 function fillPick(){var o=CODES.map(function(c){return{c:c,n:cname(c,"en")}}).sort(function(a,b){return a.n.localeCompare(b.n,"en")});
 $("cpick").innerHTML=o.map(function(x){return'<option value="'+x.c+'">'+flag(x.c)+" "+esc(x.n)+"</option>"}).join("")}
-function prev(){renderPool();renderAnn();$("fprev").innerHTML=$("names").value.split("\n").map(function(x){return x.trim()}).filter(Boolean).map(function(x){var f=fl(x);return f?'<i class="fl">'+fh(x)+"</i> "+esc(x):"<span>? "+esc(x)+"</span>"}).join(" · ")}
+
+function renderImgs(){var b=$("imgBox");if(!b)return;if(!S.imgs)S.imgs={};
+var list=(S.master||[]).filter(function(n){return !cmap()[norm(n)]});
+if(!list.length){b.innerHTML='<p class="hint" style="margin:0">Every name on the list is a country, so it already has a flag.</p>';return}
+b.innerHTML=list.map(function(n,i){var k=norm(n),im=S.imgs[k];
+return'<div class="imgrow">'+(im?'<img alt="" src="'+im+'">':'<span class="ph"></span>')+'<span class="nm">'+esc(n)+'</span><label class="btn" style="position:relative;display:inline-block;overflow:hidden;margin:0">'+(im?'Change image':'Add image')+'<input type="file" accept="image/*" data-ik="'+esc(k)+'" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label>'+(im?'<button class="btn" type="button" data-ird="'+esc(k)+'">Remove</button>':'')+'</div>'}).join("")}
+function imgChanged(){save();fillVoters();if(S.saved)grid();prev();renderOdds();renderPages()}
+function setImg(k,file){if(!file)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var z=96,c=document.createElement("canvas");c.width=c.height=z;var x=c.getContext("2d"),m=Math.min(im.naturalWidth,im.naturalHeight),sx=(im.naturalWidth-m)/2,sy=(im.naturalHeight-m)/2;x.drawImage(im,sx,sy,m,m,0,0,z,z);if(!S.imgs)S.imgs={};S.imgs[k]=c.toDataURL("image/png");imgChanged()};im.onerror=function(){alert("Could not read this image.")};im.src=rd.result};rd.readAsDataURL(file)}
+document.addEventListener("change",function(e){var t=e.target;if(t&&t.dataset&&t.dataset.ik){setImg(t.dataset.ik,t.files&&t.files[0]);t.value=""}});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-ird]");if(!b)return;if(S.imgs)delete S.imgs[b.dataset.ird];imgChanged()});
+function prev(){renderPool();renderAnn();renderImgs();$("fprev").innerHTML=$("names").value.split("\n").map(function(x){return x.trim()}).filter(Boolean).map(function(x){var f=fl(x);return f?'<i class="fl">'+fh(x)+"</i> "+esc(x):"<span>? "+esc(x)+"</span>"}).join(" · ")}
 $("names").addEventListener("input",prev);
 $("cadd").addEventListener("click",function(){var t=$("names");t.value=(t.value.trim()?t.value.replace(/\s+$/,"")+"\n":"")+cname($("cpick").value,"en");prev();applyNames()});
 
@@ -508,9 +525,9 @@ if(o.title){x.fillStyle=o.ink;x.font='700 30px '+FF;x.textBaseline="middle";x.te
 function cell(cx,cy,w,h,d,hd){x.fillStyle=d.self?o.self:(hd||d.h)?o.head:o.cell;x.fillRect(cx,cy,w,h);x.strokeStyle=o.line;x.lineWidth=1;x.strokeRect(cx+.5,cy+.5,w-1,h-1);
 if(d.self)return;x.fillStyle=(hd||d.h)?o.hink:o.txt;x.textBaseline="middle";var mid=cy+h/2;
 if(d.v){x.save();x.translate(cx+w/2,cy+h/2);x.rotate(-Math.PI/2);x.textAlign="left";x.font=(d.b?'800 ':'700 ')+(o.vfs||k)+'px '+FF;x.fillText(d.t||"",-h/2+9,0);x.restore();return}
-if(d.l){var px=cx+10;x.textAlign="left";x.textBaseline="alphabetic";if(d.f){x.font=Math.round(nk*1.3)+'px '+EF;var fm=x.measureText(d.f),fy=mid+nk*.64;if(fm&&fm.actualBoundingBoxAscent!=null&&fm.actualBoundingBoxAscent+fm.actualBoundingBoxDescent>0)fy=mid+1+(fm.actualBoundingBoxAscent-fm.actualBoundingBoxDescent)/2;if(NATIVE)x.fillText(d.f,px,fy);else flagImg(x,d.t,px,mid-nk*.65,nk*1.3);px+=Math.round(nk*1.85)}
+if(d.l){var px=cx+10;x.textAlign="left";x.textBaseline="alphabetic";if(d.f){x.font=Math.round(nk*1.3)+'px '+EF;var fm=x.measureText(d.f),fy=mid+nk*.64;if(fm&&fm.actualBoundingBoxAscent!=null&&fm.actualBoundingBoxAscent+fm.actualBoundingBoxDescent>0)fy=mid+1+(fm.actualBoundingBoxAscent-fm.actualBoundingBoxDescent)/2;if(NATIVE&&!CI(d.t))x.fillText(d.f,px,fy);else flagImg(x,d.t,px,mid-nk*.65,nk*1.3);px+=Math.round(nk*1.85)}
 x.font=(o.fs?'500 ':'600 ')+nk+'px '+FF;x.save();x.beginPath();x.rect(cx,cy,w-4,h);x.clip();x.fillText(d.t||"",px,mid+nk*.36);x.restore();return}
-if(hd&&d.vf&&d.f&&!NATIVE){var z=Math.round(k*1.48);flagImg(x,d.t,cx+w/2-z/2,cy+h-Math.round(k*.95)-z/2,z);return}
+if(hd&&d.vf&&d.f&&(!NATIVE||CI(d.t))){var z=Math.round(k*1.48);flagImg(x,d.t,cx+w/2-z/2,cy+h-Math.round(k*.95)-z/2,z);return}
 x.textAlign="center";var s=d.f||d.t||"";
 if(hd&&d.f&&!/^[A-Z0-9 ]+$/.test(d.f))x.font=Math.round(k*1.48)+'px '+EF;else x.font=(d.b?'800 ':hd?'700 ':'')+k+'px '+FF;
 x.fillText(s,cx+w/2,d.vf?cy+h-Math.round(k*.95):mid)}
