@@ -80,6 +80,13 @@ td.self{background:var(--gs,var(--c1))}
 #grid th.b,#grid td.b{font-weight:800}
 .fl{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-style:normal}
 .fi{width:1.15em;height:1.15em;vertical-align:-.2em;display:inline-block}
+#auth{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:14px;overflow:auto}
+#auth.hide{display:none}
+#auth .box{width:100%;max-width:360px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+#auth input{margin-bottom:10px}
+body.locked .wrap{display:none}
+#cbar .cb1{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+#cbar .cb1 .sp{flex:1}
 .fi.ci{object-fit:cover;border-radius:22%}
 .imgrow{display:flex;align-items:center;gap:8px;margin:0 0 6px;flex-wrap:wrap}
 .imgrow .nm{flex:1 1 120px;min-width:100px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -155,6 +162,7 @@ details.fold[open]>summary{margin-bottom:10px}
 </head>
 <body>
 <div class="wrap">
+  <div class="panel hide" id="cbar" style="padding:10px 14px;margin-bottom:10px"></div>
   <h1>ScoreCount</h1>
   <div class="panel" style="padding:10px 14px;margin-bottom:10px">
     <div class="btns pgb" id="pgtabsA" style="margin:0 0 8px"></div>
@@ -180,7 +188,7 @@ details.fold[open]>summary{margin-bottom:10px}
           <textarea id="names"></textarea>
           <div class="btns" style="margin-top:6px"><select id="cpick" aria-label="Choose a country" style="flex:1;min-width:140px"></select><button class="btn" id="cadd" type="button">Add country</button></div>
           <p class="hint" id="fprev"></p>
-          <details class="fold" id="imgFold" style="margin-top:10px"><summary>Images for names without a flag</summary><p class="hint" style="margin:0 0 8px">If a name is not a country (so it has no flag), you can give it your own picture. It shows up in the grid, the odds, the draws and the PNG export.</p><div id="imgBox"></div></details>
+          <details class="fold" id="imgFold" style="margin-top:10px"><summary>Images for names without a flag</summary><p class="hint" style="margin:0 0 8px">If a name is not a country (so it has no flag), you can give it your own picture. This works for extra voters too – they show the picture instead of the text in the grid header. It shows up in the grid, the odds, the draws and the PNG export.</p><div id="imgBox"></div><p class="hint" id="imgMsg" style="margin:6px 0 0">Copy a picture (in a browser: right-click → Copy image), then press “Paste image” next to the name. If the button is blocked, press Ctrl+V (Cmd+V) right after clicking it.</p></details>
           <details class="fold" id="poolBox" open style="margin-top:10px"><summary>Who takes part in: <span id="poolPg"></span></summary>
         <p class="hint" style="margin:0 0 8px">One list for all pages. Tick the countries that take part in the page selected above (Semi-final 1, Semi-final 2, Grand final…). Unticked countries disappear from that page's grid, votes and odds – on the other pages nothing changes.</p>
         <div class="btns" style="margin:0 0 8px"><button class="btn" id="poolall" type="button">Select all</button><button class="btn" id="poolnone" type="button">Unselect all</button></div>
@@ -281,6 +289,14 @@ details.fold[open]>summary{margin-bottom:10px}
   </div>
 
 </div>
+<div id="auth" class="hide"><div class="box">
+  <h1 style="margin-bottom:12px">ScoreCount</h1>
+  <label for="au">Name</label><input type="text" id="au" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false">
+  <label for="ap">Password</label><input type="password" id="ap" autocomplete="current-password">
+  <div id="acw" class="hide"><label for="ac">Invite code</label><input type="text" id="ac" maxlength="60" autocomplete="off"></div>
+  <p class="hint" id="amsg" style="min-height:1.2em;margin:0 0 10px;color:#e5484d"></p>
+  <div class="btns" style="margin:0"><button class="btn main" id="ago" type="button">Log in</button><button class="btn" id="asw" type="button">Create account</button></div>
+</div></div>
 <div id="pngView" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.85);overflow:auto;padding:16px;z-index:50"><div style="max-width:1500px;margin:0 auto"><p style="color:#fff;margin:0 0 10px">Right-click the image (or long-press on a phone) and choose “Save image”.</p><button class="btn" id="pngClose" type="button">Close</button><img alt="Exported PNG" style="display:block;max-width:100%;margin-top:10px;border-radius:6px"></div></div>
 <script>
 var MAXN=250,PTS=[1,2,3,4,5,6,7,8,10,12],KEY="scoreboard-eurowizja-v2",RH=46;
@@ -290,7 +306,8 @@ function $(i){return document.getElementById(i)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function load(){try{var r=localStorage.getItem(KEY);if(r){var s=JSON.parse(r);if(s&&s.names&&s.jury){if(!s.v3){var e0=mm(s);s.jury=s.names.map(function(){var a=[];for(var i=0;i<e0;i++)a.push(-1);return a});s.v3=true;s.saved=false}ensureGrids(s);ensurePages(s);ensureMaster(s);ensureTheme(s);return s}}}catch(e){}
 var s={title:"Scoreboard",c1:"#ff7a18",c2:"#e91e63",themeV:1,mode:"auto",scale:PTS.slice(),saved:false,v3:true,names:DEF.slice()};gen(s);ensureGrids(s);ensurePages(s);ensureMaster(s);ensureTheme(s);return s}
-function save(){commitGrid();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function newState(){var s={title:"Scoreboard",c1:"#ff7a18",c2:"#e91e63",themeV:1,mode:"auto",scale:PTS.slice(),saved:false,v3:true,names:DEF.slice()};gen(s);ensureGrids(s);ensurePages(s);ensureMaster(s);ensureTheme(s);return s}
+function save(){commitGrid();if(CL&&CL.on){cloudDirty();return}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function mm(s){return Math.min(s.scale.length,s.names.length-1)}
 function gen(s,rnd){var n=s.names.length,m=mm(s),st=s.names.map(function(){return Math.random()});
 function pick(skip,mx){var o=[];for(var i=0;i<n;i++)if(i!==skip)o.push({i:i,k:st[i]+Math.random()*.7});o.sort(function(a,b){return b.k-a.k});return o.slice(0,mx).map(function(x){return x.i}).reverse()}
@@ -315,7 +332,7 @@ function fillVoters(){var v=$("voter"),cur=+v.value||0,vs=voters(S);
 v.innerHTML=vs.length?vs.map(function(o,i){return'<option value="'+i+'">'+esc(dn(o.name))+(o.p<0?' (extra)':'')+'</option>'}).join(""):'<option value="">– no voters –</option>';
 if(vs.length)v.value=Math.min(cur,vs.length-1);fillVoterUI();fillSlots();negUI()}
 function fillVoterUI(){$("vparts").innerHTML=S.names.map(function(nm,i){return'<label class="vchk"><input type="checkbox" data-p="'+i+'"'+(S.skip.indexOf(norm(nm))<0?' checked':'')+'> <i class="fl">'+fh(nm)+'</i> '+esc(dn(nm))+'</label>'}).join("");
-$("xvlist").innerHTML=S.xv.length?S.xv.map(function(x,j){return'<span class="vchk">'+esc(x.name)+' <button class="btn" type="button" data-xd="'+j+'" aria-label="Remove voter '+esc(x.name)+'" style="padding:2px 8px">✕</button></span>'}).join(""):'<span class="hint">No extra voters yet.</span>'}
+$("xvlist").innerHTML=S.xv.length?S.xv.map(function(x,j){return'<span class="vchk"><i class="fl">'+fh(x.name)+'</i> '+esc(x.name)+' <button class="btn" type="button" data-xd="'+j+'" aria-label="Remove voter '+esc(x.name)+'" style="padding:2px 8px">✕</button></span>'}).join(""):'<span class="hint">No extra voters yet.</span>';renderImgs()}
 function fillSlots(){var vs=voters(S),vo=vs[+$("voter").value];
 if(!vo){$("slots").innerHTML='<p class="hint">No voters in this grid. Tick a participant above or add an extra voter.</p>';return}
 var m=vm(S,vo.p<0),ps=S.scale.slice(S.scale.length-m),h="";
@@ -409,14 +426,20 @@ function fillPick(){var o=CODES.map(function(c){return{c:c,n:cname(c,"en")}}).so
 $("cpick").innerHTML=o.map(function(x){return'<option value="'+x.c+'">'+flag(x.c)+" "+esc(x.n)+"</option>"}).join("")}
 
 function renderImgs(){var b=$("imgBox");if(!b)return;if(!S.imgs)S.imgs={};
-var list=(S.master||[]).filter(function(n){return !cmap()[norm(n)]});
-if(!list.length){b.innerHTML='<p class="hint" style="margin:0">Every name on the list is a country, so it already has a flag.</p>';return}
+var seen={},list=[];(S.master||[]).concat((S.xv||[]).map(function(x){return x.name})).forEach(function(n){var k=norm(n);if(!k||seen[k]||cmap()[k])return;seen[k]=1;list.push(n)});
+if(!list.length){b.innerHTML='<p class="hint" style="margin:0">Every name (and every extra voter) is a country, so it already has a flag.</p>';return}
 b.innerHTML=list.map(function(n,i){var k=norm(n),im=S.imgs[k];
-return'<div class="imgrow">'+(im?'<img alt="" src="'+im+'">':'<span class="ph"></span>')+'<span class="nm">'+esc(n)+'</span><label class="btn" style="position:relative;display:inline-block;overflow:hidden;margin:0">'+(im?'Change image':'Add image')+'<input type="file" accept="image/*" data-ik="'+esc(k)+'" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label>'+(im?'<button class="btn" type="button" data-ird="'+esc(k)+'">Remove</button>':'')+'</div>'}).join("")}
+return'<div class="imgrow">'+(im?'<img alt="" src="'+im+'">':'<span class="ph"></span>')+'<span class="nm">'+esc(n)+((S.master||[]).some(function(m){return norm(m)===k})?'':' <small style="color:var(--muted)">(extra voter)</small>')+'</span><label class="btn" style="position:relative;display:inline-block;overflow:hidden;margin:0">'+(im?'Change image':'Add image')+'<input type="file" accept="image/*" data-ik="'+esc(k)+'" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label><button class="btn" type="button" data-ipk="'+esc(k)+'">Paste image</button>'+(im?'<button class="btn" type="button" data-ird="'+esc(k)+'">Remove</button>':'')+'</div>'}).join("")}
 function imgChanged(){save();fillVoters();if(S.saved)grid();prev();renderOdds();renderPages()}
 function setImg(k,file){if(!file)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var z=96,c=document.createElement("canvas");c.width=c.height=z;var x=c.getContext("2d"),m=Math.min(im.naturalWidth,im.naturalHeight),sx=(im.naturalWidth-m)/2,sy=(im.naturalHeight-m)/2;x.drawImage(im,sx,sy,m,m,0,0,z,z);if(!S.imgs)S.imgs={};S.imgs[k]=c.toDataURL("image/png");imgChanged()};im.onerror=function(){alert("Could not read this image.")};im.src=rd.result};rd.readAsDataURL(file)}
 document.addEventListener("change",function(e){var t=e.target;if(t&&t.dataset&&t.dataset.ik){setImg(t.dataset.ik,t.files&&t.files[0]);t.value=""}});
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-ird]");if(!b)return;if(S.imgs)delete S.imgs[b.dataset.ird];imgChanged()});
+var IMGT=null;
+function imgMsg(t){var m=$("imgMsg");if(m)m.textContent=t}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-ipk]");if(!b)return;var k=b.dataset.ipk;IMGT=k;
+if(!navigator.clipboard||!navigator.clipboard.read){imgMsg("Now press Ctrl+V (Cmd+V) to paste the image.");return}
+navigator.clipboard.read().then(function(items){for(var i=0;i<items.length;i++){var t=items[i].types.filter(function(x){return x.indexOf("image/")===0})[0];if(t)return items[i].getType(t).then(function(bl){IMGT=null;imgMsg("");setImg(k,bl)})}imgMsg("No image in the clipboard. Copy a picture first.")}).catch(function(){imgMsg("Press Ctrl+V (Cmd+V) now to paste the image.")})});
+window.addEventListener("paste",function(e){if(!IMGT)return;var it=e.clipboardData&&e.clipboardData.items;if(!it)return;for(var i=0;i<it.length;i++)if(it[i].kind==="file"&&it[i].type.indexOf("image/")===0){var f=it[i].getAsFile();if(f){e.preventDefault();e.stopImmediatePropagation();var k=IMGT;IMGT=null;imgMsg("");setImg(k,f)}return}},true);
 function prev(){renderPool();renderAnn();renderImgs();$("fprev").innerHTML=$("names").value.split("\n").map(function(x){return x.trim()}).filter(Boolean).map(function(x){var f=fl(x);return f?'<i class="fl">'+fh(x)+"</i> "+esc(x):"<span>? "+esc(x)+"</span>"}).join(" · ")}
 $("names").addEventListener("input",prev);
 $("cadd").addEventListener("click",function(){var t=$("names");t.value=(t.value.trim()?t.value.replace(/\s+$/,"")+"\n":"")+cname($("cpick").value,"en");prev();applyNames()});
@@ -818,6 +841,53 @@ b.addEventListener("click",function(e){e.stopPropagation();tog()});
 h.addEventListener("click",tog);
 p.addEventListener("click",function(e){if(p.classList.contains("collapsed")&&e.target!==b)tog()});
 set(!!C[key])})})();
+
+/* ===== ACCOUNTS + SAVING TO GOOGLE DRIVE (via Google Apps Script) =====
+   Paste your web app URL (ends with /exec) between the quotes. Leave empty = old offline mode. */
+var API_URL="https://script.google.com/macros/s/AKfycbyOZxGmHlZeC295a9AsK7HxigNQSxqMDF5Oqze4XOuTsO-CP52XBLQ_JAr99Z2Gx1cA/exec";
+var CL={on:false,u:"",t:"",id:"",projects:[],dirty:false,saving:null,timer:null,loading:false,stat:""},SESS="scorecount-session-v1",authMode="login";
+function cst(t,bad){CL.stat=t;CL.bad=!!bad;var e=$("cstat");if(e){e.textContent=t;e.style.color=bad?"#e5484d":""}}
+function hhmm(){return new Date().toTimeString().slice(0,5)}
+function api(a,b){var o={a:a,u:CL.u,t:CL.t};for(var k in b)o[k]=b[k];
+return fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}).then(function(r){return r.json()},function(){throw new Error("Cannot reach the server. Check your connection.")}).then(function(j){if(!j.ok){var e=new Error(j.error||"Server error");e.auth=!!j.auth;throw e}return j})}
+function authShow(msg){document.body.classList.add("locked");$("auth").classList.remove("hide");$("amsg").textContent=msg||"";CL.on=false}
+function authMode_(m){authMode=m;$("acw").classList.toggle("hide",m!=="register");$("ago").textContent=m==="register"?"Create account":"Log in";$("asw").textContent=m==="register"?"Back to log in":"Create account";$("ap").setAttribute("autocomplete",m==="register"?"new-password":"current-password");$("amsg").textContent=""}
+function doAuth(){var u=$("au").value.trim(),p=$("ap").value;if(!u||!p){$("amsg").textContent="Enter name and password.";return}
+$("amsg").textContent="";$("ago").disabled=true;
+api(authMode,{u:u,p:p,code:$("ac").value.trim()}).then(function(j){CL.u=j.user;CL.t=j.token;$("ap").value="";try{localStorage.setItem(SESS,JSON.stringify({u:CL.u,t:CL.t}))}catch(e){}return startCloud()}).catch(function(e){$("amsg").textContent=e.message}).then(function(){$("ago").disabled=false})}
+$("ago").addEventListener("click",doAuth);
+$("asw").addEventListener("click",function(){authMode_(authMode==="register"?"login":"register")});
+[$("au"),$("ap"),$("ac")].forEach(function(i){i.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();doAuth()}})});
+function cloudApply(o){CL.loading=true;try{if(!o||!Array.isArray(o.names))o=newState();o.v3=true;ensureGrids(o);ensurePages(o);ensureMaster(o);ensureTheme(o);S=o;SEL=0;VIEW="grid";pgRefresh()}finally{CL.loading=false}}
+function cloudDirty(){if(!CL.on||CL.loading||!CL.id)return;CL.dirty=true;cst("Unsaved changes…");clearTimeout(CL.timer);CL.timer=setTimeout(function(){doSave().catch(function(){})},2000)}
+function doSave(){clearTimeout(CL.timer);if(!CL.on||!CL.id)return Promise.resolve();
+if(CL.saving)return CL.saving.then(function(){return CL.dirty?doSave():0});
+CL.dirty=false;cst("Saving…");
+CL.saving=api("save",{id:CL.id,data:S}).then(function(){CL.saving=null;cst(CL.dirty?"Unsaved changes…":"Saved ✓ "+hhmm())},function(e){CL.saving=null;CL.dirty=true;if(e.auth){authShow(e.message);throw e}cst("Save failed: "+e.message+" – retrying",1);CL.timer=setTimeout(function(){doSave().catch(function(){})},8000);throw e});
+return CL.saving}
+function flushNow(){if(!CL.on)return Promise.resolve();clearTimeout(CL.timer);return CL.dirty||CL.saving?doSave():Promise.resolve()}
+function renderBar(){var b=$("cbar");b.classList.remove("hide");
+b.innerHTML='<div class="cb1"><b>👤 '+esc(CL.u)+'</b><span id="cstat" class="hint" style="margin:0"></span><span class="sp"></span><button class="btn" id="cout" type="button">Log out</button></div><div class="btns" style="margin:0">'+CL.projects.map(function(p){return'<button class="btn'+(p.id===CL.id?' main':'')+'" type="button" data-pj="'+p.id+'">'+esc(p.name)+'</button>'}).join("")+'<button class="btn" id="cnew" type="button">+ New table</button><button class="btn" id="cren" type="button">Rename</button><button class="btn" id="cdel" type="button">Delete</button></div>';
+var e=$("cstat");e.textContent=CL.stat;if(CL.bad)e.style.color="#e5484d"}
+function curName(){var p=CL.projects.filter(function(x){return x.id===CL.id})[0];return p?p.name:""}
+function openProject(id){return flushNow().then(function(){return api("get",{id:id})}).then(function(j){CL.id=id;try{localStorage.setItem(SESS+"-last-"+CL.u,id)}catch(e){}cloudApply(j.data);cst("Loaded ✓");renderBar();window.scrollTo(0,0)}).catch(function(e){if(e.auth)authShow(e.message);else alert(e.message)})}
+function newProject(name){return api("create",{name:name}).then(function(j){CL.projects=j.projects;CL.id=j.project.id;try{localStorage.setItem(SESS+"-last-"+CL.u,CL.id)}catch(e){}cloudApply(null);cst("New table");renderBar()})}
+function startCloud(){return api("list",{}).then(function(j){CL.projects=j.projects;CL.on=true;$("auth").classList.add("hide");document.body.classList.remove("locked");
+if(!CL.projects.length)return newProject("Table 1");
+var last="";try{last=localStorage.getItem(SESS+"-last-"+CL.u)||""}catch(e){}
+var id=CL.projects.some(function(p){return p.id===last})?last:CL.projects[0].id;return openProject(id)})}
+$("cbar").addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("button");if(!t)return;
+if(t.dataset.pj){if(t.dataset.pj!==CL.id)openProject(t.dataset.pj);return}
+var go=function(p){p.catch(function(x){if(x.auth)authShow(x.message);else alert(x.message)})};
+if(t.id==="cnew"){var n=prompt("Name of the new table:","Table "+(CL.projects.length+1));if(n===null)return;go(flushNow().then(function(){return newProject(n)}))}
+else if(t.id==="cren"){var r=prompt("New name:",curName());if(r===null||!r.trim())return;go(api("rename",{id:CL.id,name:r}).then(function(j){CL.projects=j.projects;renderBar()}))}
+else if(t.id==="cdel"){if(!confirm('Delete the table "'+curName()+'"? This cannot be undone.'))return;clearTimeout(CL.timer);CL.dirty=false;var did=CL.id;CL.id="";
+go(api("delete",{id:did}).then(function(j){CL.projects=j.projects;return CL.projects.length?openProject(CL.projects[0].id):newProject("Table 1")}))}
+else if(t.id==="cout"){go(flushNow().then(function(){return api("logout",{})}).catch(function(){}).then(function(){try{localStorage.removeItem(SESS)}catch(x){}location.reload()}))}});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"&&CL.on&&CL.dirty)doSave().catch(function(){})});
+window.addEventListener("beforeunload",function(e){if(CL.on&&(CL.dirty||CL.saving)){e.preventDefault();e.returnValue=""}});
+(function(){if(!API_URL)return;document.body.classList.add("locked");var ss=null;try{ss=JSON.parse(localStorage.getItem(SESS))}catch(e){}
+if(ss&&ss.u&&ss.t){CL.u=ss.u;CL.t=ss.t;startCloud().catch(function(e){CL.t="";authShow(e.auth?"":e.message)})}else authShow()})();
 </script>
 </body>
 </html>
