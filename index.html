@@ -188,7 +188,7 @@ details.fold[open]>summary{margin-bottom:10px}
           <textarea id="names"></textarea>
           <div class="btns" style="margin-top:6px"><select id="cpick" aria-label="Choose a country" style="flex:1;min-width:140px"></select><button class="btn" id="cadd" type="button">Add country</button></div>
           <p class="hint" id="fprev"></p>
-          <details class="fold" id="imgFold" style="margin-top:10px"><summary>Images for names without a flag</summary><p class="hint" style="margin:0 0 8px">If a name is not a country (so it has no flag), you can give it your own picture. This works for extra voters too – they show the picture instead of the text in the grid header. It shows up in the grid, the odds, the draws and the PNG export.</p><div id="imgBox"></div><p class="hint" id="imgMsg" style="margin:6px 0 0">Copy a picture (in a browser: right-click → Copy image), then press “Paste image” next to the name. If the button is blocked, press Ctrl+V (Cmd+V) right after clicking it.</p></details>
+          <details class="fold" id="imgFold" style="margin-top:10px"><summary>Images for names without a flag</summary><p class="hint" style="margin:0 0 8px">If a name is not a country (so it has no flag), you can give it your own picture. This works for extra voters too (in jury grids and in televoting). By default the picture replaces the text in the grid header; tick “+ name” to show the picture and the name together. It shows up in the grid, the odds, the draws and the PNG export.</p><div id="imgBox"></div><p class="hint" id="imgMsg" style="margin:6px 0 0">Copy a picture (in a browser: right-click → Copy image), then press “Paste image” next to the name. If the button is blocked, press Ctrl+V (Cmd+V) right after clicking it.</p></details>
           <details class="fold" id="poolBox" open style="margin-top:10px"><summary>Who takes part in: <span id="poolPg"></span></summary>
         <p class="hint" style="margin:0 0 8px">One list for all pages. Tick the countries that take part in the page selected above (Semi-final 1, Semi-final 2, Grand final…). Unticked countries disappear from that page's grid, votes and odds – on the other pages nothing changes.</p>
         <div class="btns" style="margin:0 0 8px"><button class="btn" id="poolall" type="button">Select all</button><button class="btn" id="poolnone" type="button">Unselect all</button></div>
@@ -376,7 +376,7 @@ tot=S.names.map(function(_,i){return J.jt[i]+tv.reduce(function(a,t){return a+t[
 ord=S.names.map(function(_,i){return i}).sort(function(a,b){return tot[b]-tot[a]||a-b}),
 cols=[{k:"rk",t:"#"},{k:"nm",t:"Participant"},{k:"tot",t:"Total"}];
 if(comb&&jg.length&&(tg.length||ng.length))cols.push({k:"jur",t:"Jury"});
-J.vs.forEach(function(vo){cols.push({k:"vot",key:vo.key,p:vo.p,t:dn(vo.name),f:fl(vo.name),fh:fh(vo.name)})});
+J.vs.forEach(function(vo){cols.push({k:"vot",key:vo.key,p:vo.p,t:dn(vo.name),f:fl(vo.name),fh:fh(vo.name),im:INM(vo.name)})});
 tg.forEach(function(x,gi){cols.push({k:"tel",gi:gi,t:x.name})});
 ng.forEach(function(x,gi){cols.push({k:"neg",gi:gi,t:x.name})});
 var rows=ord.map(function(i,r){return cols.map(function(c){
@@ -390,7 +390,7 @@ return{t:String(tot[i]),h:1,b:1}})});
 return{cols:cols,rows:rows,comb:comb}}
 function gridHtml(M){var UC={rk:"cn",nm:"cp",tot:"ct",pts:"ct",jur:"cj",vot:"cv",tel:"ce",neg:"ce"},
 h='<table><colgroup>'+M.cols.map(function(c){return'<col class="'+UC[c.k]+'">'}).join("")+'</colgroup><thead><tr>';
-M.cols.forEach(function(c){if(c.k==="vot"&&c.f)h+='<th class="fg" title="'+esc(c.t)+'"><i class="fl">'+c.fh+'</i></th>';else if(c.k==="vot")h+='<th class="v" title="'+esc(c.t)+'"><span>'+esc(c.t)+'</span></th>';
+M.cols.forEach(function(c){if(c.k==="vot"&&c.f&&!c.im)h+='<th class="fg" title="'+esc(c.t)+'"><i class="fl">'+c.fh+'</i></th>';else if(c.k==="vot")h+='<th class="v" title="'+esc(c.t)+'"><span>'+esc(c.t)+'</span>'+(c.im?'<i class="fl">'+c.fh+'</i>':'')+'</th>';
 else h+='<th'+(c.k==="rk"||c.k==="nm"?'':' class="b"')+'>'+esc(c.t)+'</th>'});
 h+='</tr></thead><tbody>';
 M.rows.forEach(function(row){h+='<tr>';row.forEach(function(d){
@@ -413,6 +413,8 @@ function tagCps(c){var t=c.replace("-","").toLowerCase(),a=[127988];for(var i=0;
 function flag(c){if(c.length>2)return String.fromCodePoint.apply(null,tagCps(c));return String.fromCodePoint(127397+c.charCodeAt(0),127397+c.charCodeAt(1))}
 function cmap(){if(CM)return CM;CM={};var al={"czech republic":"CZ","turkey":"TR","palestine":"PS","macedonia":"MK","uk":"GB","usa":"US","holandia":"NL","czechy":"CZ","turcja":"TR","palestyna":"PS","macedonia polnocna":"MK"};
 CODES.forEach(function(c){CM[norm(cname(c,"en"))]=c;CM[norm(cname(c,"pl"))]=c});for(var k in al)CM[k]=al[k];return CM}
+function INM(name){return !!(CI(name)&&S.imgn&&S.imgn[norm(name)])}
+function allNames(){var a=S.names.slice(),add=function(l){(l||[]).forEach(function(x){if(x&&x.name)a.push(x.name)})};add(S.xv);(S.grids||[]).forEach(function(g){add(g.xv)});return a}
 function CI(name){var m=S&&S.imgs;return m&&!cmap()[norm(name)]?(m[norm(name)]||""):""}
 function fl(name){var c=cmap()[norm(name)];return c?flag(c):(CI(name)?"\uD83D\uDDBC":"")}
 var NATIVE=(function(){try{var cv=document.createElement("canvas");cv.width=cv.height=40;var x=cv.getContext("2d",{willReadFrequently:true});x.font='28px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textBaseline="top";x.fillStyle="#000";x.fillText("\uD83C\uDDF5\uD83C\uDDF1",0,2);var d=x.getImageData(0,0,40,40).data;for(var i=0;i<d.length;i+=4)if(d[i+3]>40&&(Math.abs(d[i]-d[i+1])>25||Math.abs(d[i+1]-d[i+2])>25))return true;return false}catch(e){return true}})();
@@ -429,11 +431,11 @@ function renderImgs(){var b=$("imgBox");if(!b)return;if(!S.imgs)S.imgs={};
 var seen={},list=[];(S.master||[]).concat((S.xv||[]).map(function(x){return x.name})).forEach(function(n){var k=norm(n);if(!k||seen[k]||cmap()[k])return;seen[k]=1;list.push(n)});
 if(!list.length){b.innerHTML='<p class="hint" style="margin:0">Every name (and every extra voter) is a country, so it already has a flag.</p>';return}
 b.innerHTML=list.map(function(n,i){var k=norm(n),im=S.imgs[k];
-return'<div class="imgrow">'+(im?'<img alt="" src="'+im+'">':'<span class="ph"></span>')+'<span class="nm">'+esc(n)+((S.master||[]).some(function(m){return norm(m)===k})?'':' <small style="color:var(--muted)">(extra voter)</small>')+'</span><label class="btn" style="position:relative;display:inline-block;overflow:hidden;margin:0">'+(im?'Change image':'Add image')+'<input type="file" accept="image/*" data-ik="'+esc(k)+'" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label><button class="btn" type="button" data-ipk="'+esc(k)+'">Paste image</button>'+(im?'<button class="btn" type="button" data-ird="'+esc(k)+'">Remove</button>':'')+'</div>'}).join("")}
+return'<div class="imgrow">'+(im?'<img alt="" src="'+im+'">':'<span class="ph"></span>')+'<span class="nm">'+esc(n)+((S.master||[]).some(function(m){return norm(m)===k})?'':' <small style="color:var(--muted)">(extra voter)</small>')+'</span><label class="btn" style="position:relative;display:inline-block;overflow:hidden;margin:0">'+(im?'Change image':'Add image')+'<input type="file" accept="image/*" data-ik="'+esc(k)+'" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label><button class="btn" type="button" data-ipk="'+esc(k)+'">Paste image</button>'+(im?'<label class="vchk" style="margin:0"><input type="checkbox" data-in="'+esc(k)+'"'+((S.imgn||{})[k]?' checked':'')+'> + name</label>':'')+(im?'<button class="btn" type="button" data-ird="'+esc(k)+'">Remove</button>':'')+'</div>'}).join("")}
 function imgChanged(){save();fillVoters();if(S.saved)grid();prev();renderOdds();renderPages()}
 function setImg(k,file){if(!file)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var z=96,c=document.createElement("canvas");c.width=c.height=z;var x=c.getContext("2d"),m=Math.min(im.naturalWidth,im.naturalHeight),sx=(im.naturalWidth-m)/2,sy=(im.naturalHeight-m)/2;x.drawImage(im,sx,sy,m,m,0,0,z,z);if(!S.imgs)S.imgs={};S.imgs[k]=c.toDataURL("image/png");imgChanged()};im.onerror=function(){alert("Could not read this image.")};im.src=rd.result};rd.readAsDataURL(file)}
-document.addEventListener("change",function(e){var t=e.target;if(t&&t.dataset&&t.dataset.ik){setImg(t.dataset.ik,t.files&&t.files[0]);t.value=""}});
-document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-ird]");if(!b)return;if(S.imgs)delete S.imgs[b.dataset.ird];imgChanged()});
+document.addEventListener("change",function(e){var t=e.target;if(t&&t.dataset&&t.dataset.in){if(!S.imgn)S.imgn={};if(t.checked)S.imgn[t.dataset.in]=1;else delete S.imgn[t.dataset.in];imgChanged();return}if(t&&t.dataset&&t.dataset.ik){setImg(t.dataset.ik,t.files&&t.files[0]);t.value=""}});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-ird]");if(!b)return;if(S.imgs)delete S.imgs[b.dataset.ird];if(S.imgn)delete S.imgn[b.dataset.ird];imgChanged()});
 var IMGT=null;
 function imgMsg(t){var m=$("imgMsg");if(m)m.textContent=t}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-ipk]");if(!b)return;var k=b.dataset.ipk;IMGT=k;
@@ -547,7 +549,7 @@ c.width=W*sc;c.height=H*sc;var x=c.getContext("2d");x.scale(sc,sc);x.fillStyle=o
 if(o.title){x.fillStyle=o.ink;x.font='700 30px '+FF;x.textBaseline="middle";x.textAlign="left";x.fillText(o.title,14,T/2)}
 function cell(cx,cy,w,h,d,hd){x.fillStyle=d.self?o.self:(hd||d.h)?o.head:o.cell;x.fillRect(cx,cy,w,h);x.strokeStyle=o.line;x.lineWidth=1;x.strokeRect(cx+.5,cy+.5,w-1,h-1);
 if(d.self)return;x.fillStyle=(hd||d.h)?o.hink:o.txt;x.textBaseline="middle";var mid=cy+h/2;
-if(d.v){x.save();x.translate(cx+w/2,cy+h/2);x.rotate(-Math.PI/2);x.textAlign="left";x.font=(d.b?'800 ':'700 ')+(o.vfs||k)+'px '+FF;x.fillText(d.t||"",-h/2+9,0);x.restore();return}
+if(d.v){var off=0;if(d.im){var z=Math.round(w*.8);flagImg(x,d.t,cx+w/2-z/2,cy+h-z-5,z);off=z+8}x.save();x.translate(cx+w/2,cy+h/2);x.rotate(-Math.PI/2);x.textAlign="left";x.font=(d.b?'800 ':'700 ')+(o.vfs||k)+'px '+FF;x.fillText(d.t||"",-h/2+9+off,0);x.restore();return}
 if(d.l){var px=cx+10;x.textAlign="left";x.textBaseline="alphabetic";if(d.f){x.font=Math.round(nk*1.3)+'px '+EF;var fm=x.measureText(d.f),fy=mid+nk*.64;if(fm&&fm.actualBoundingBoxAscent!=null&&fm.actualBoundingBoxAscent+fm.actualBoundingBoxDescent>0)fy=mid+1+(fm.actualBoundingBoxAscent-fm.actualBoundingBoxDescent)/2;if(NATIVE&&!CI(d.t))x.fillText(d.f,px,fy);else flagImg(x,d.t,px,mid-nk*.65,nk*1.3);px+=Math.round(nk*1.85)}
 x.font=(o.fs?'500 ':'600 ')+nk+'px '+FF;x.save();x.beginPath();x.rect(cx,cy,w-4,h);x.clip();x.fillText(d.t||"",px,mid+nk*.36);x.restore();return}
 if(hd&&d.vf&&d.f&&(!NATIVE||CI(d.t))){var z=Math.round(k*1.48);flagImg(x,d.t,cx+w/2-z/2,cy+h-Math.round(k*.95)-z/2,z);return}
@@ -556,16 +558,16 @@ if(hd&&d.f&&!/^[A-Z0-9 ]+$/.test(d.f))x.font=Math.round(k*1.48)+'px '+EF;else x.
 x.fillText(s,cx+w/2,d.vf?cy+h-Math.round(k*.95):mid)}
 var cx=0;o.hdr.forEach(function(d,i){cell(cx,T,o.w[i],o.hh,d,true);cx+=o.w[i]});
 o.rows.forEach(function(r,ri){var cx=0,cy=T+o.hh+ri*o.rh;r.forEach(function(d,i){cell(cx,cy,o.w[i],o.rh,d,false);cx+=o.w[i]})});return c}
-function withFonts(txt,fn){var f=S.font,p=[loadFlags(S.names)];if(f&&document.fonts&&document.fonts.load){var q=f.replace(/["\\]/g,"");p.push(document.fonts.load('600 22px "'+q+'"'),document.fonts.load('700 22px "'+q+'"'))}Promise.all(p).then(function(){fn()},function(){fn()})}
+function withFonts(txt,fn){var f=S.font,p=[loadFlags(allNames())];if(f&&document.fonts&&document.fonts.load){var q=f.replace(/["\\]/g,"");p.push(document.fonts.load('600 22px "'+q+'"'),document.fonts.load('700 22px "'+q+'"'))}Promise.all(p).then(function(){fn()},function(){fn()})}
 function savePng(c,name){c.toBlob(function(b){if(!b)return;if(DL)DL.save({filename:name,data:b}).catch(function(e){if(!e||e.code!=="declined")showPng(c)});else showPng(c)},"image/png")}
 function showPng(c){var d=$("pngView");d.querySelector("img").src=c.toDataURL("image/png");d.classList.remove("hide")}
 $("pngClose").addEventListener("click",function(){$("pngView").classList.add("hide")});
 function allFlags(){return S.names.map(fl).join("")}
 function gridPng(){var M=gridModel(),R=Math.round,UN={rk:1.15,nm:6.2,tot:2,pts:2,jur:1.55,vot:1,tel:1.55,neg:1.55},u=0;
 M.cols.forEach(function(c){u+=UN[c.k]});var cw=Math.max(44,Math.min(60,Math.floor(1560/u))),w=M.cols.map(function(c){return R(cw*UN[c.k])}),
-hd=M.cols.map(function(c){var fg=c.k==="vot"&&c.f,vt=c.k==="vot"&&!c.f;return fg?{f:c.f,t:c.t,vf:1}:{t:c.t,b:(c.k==="rk"||c.k==="nm"||c.k==="vot")?0:1,v:vt?1:0}});
+hd=M.cols.map(function(c){var fg=c.k==="vot"&&c.f&&!c.im,vt=c.k==="vot"&&(!c.f||c.im);return fg?{f:c.f,t:c.t,vf:1}:{t:c.t,b:(c.k==="rk"||c.k==="nm"||c.k==="vot")?0:1,v:vt?1:0,im:c.im?1:0}});
 withFonts(allFlags(),function(){var vfs=R(cw*.42),mc=document.createElement("canvas").getContext("2d"),mw=0;mc.font='800 '+vfs+'px '+FF;
-M.cols.forEach(function(c){if(c.k==="vot"&&!c.f)mw=Math.max(mw,mc.measureText(c.t).width)});
+M.cols.forEach(function(c){if(c.k==="vot"&&(!c.f||c.im))mw=Math.max(mw,mc.measureText(c.t).width+(c.im?Math.round(cw*.8)+8:0))});
 var hh=Math.max(R(cw*1.13),Math.ceil(mw)+18);
 savePng(drawTable(Object.assign({},pal(),{title:gridTitle(),w:w,hh:hh,rh:cw,fs:R(cw*.5),nfs:R(cw*.58),vfs:vfs,hdr:hd,rows:M.rows})),M.comb?"voting-grid-combined.png":"voting-grid.png")})}
 $("gpng").addEventListener("click",gridPng);
