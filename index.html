@@ -67,6 +67,7 @@ th.v{padding:6px 2px;font-size:clamp(.8rem,1.6vw,1.3rem)}
 th.v span{display:block;margin:0 auto 4px;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
 th.v i{display:block}
 td.self{background:var(--gs,var(--c1))}
+tr.nq td:not(.hc):not(.self){background:var(--gnq);color:var(--gnqt)}
 #ttl,#grid,#show{font-family:var(--ff,"Archivo","Segoe UI",system-ui,sans-serif)}
 #grid table{width:auto;margin:0 auto}
 #grid th{width:auto}
@@ -194,6 +195,16 @@ details.fold[open]>summary{margin-bottom:10px}
           <details class="fold" id="imgFold" style="margin-top:10px"><summary>Images for names without a flag</summary><p class="hint" style="margin:0 0 8px">If a name is not a country (so it has no flag), you can give it your own picture. This works for extra voters too (in jury grids and in televoting). By default the picture replaces the text in the grid header; tick “+ name” to show the picture and the name together. It shows up in the grid, the odds, the draws and the PNG export.</p><div id="imgBox"></div><p class="hint" id="imgMsg" style="margin:6px 0 0">Copy a picture (in a browser: right-click → Copy image), then press “Paste image” next to the name. If the button is blocked, press Ctrl+V (Cmd+V) right after clicking it.</p></details>
           <details class="fold" id="poolBox" open style="margin-top:10px"><summary>Who takes part in: <span id="poolPg"></span></summary>
         <p class="hint" style="margin:0 0 8px">One list for all pages. Tick the countries that take part in the page selected above (Semi-final 1, Semi-final 2, Grand final…). Unticked countries disappear from that page's grid, votes and odds – on the other pages nothing changes.</p>
+        <div id="qBox" class="hide" style="margin:0 0 10px;padding:10px;border:1px solid var(--line);border-radius:12px">
+          <label for="qn"><b>Qualifiers (Q) in this semi-final</b></label> <input type="number" id="qn" min="1" max="250" step="1" style="width:80px">
+          <p class="hint" style="margin:6px 0 0">The top Q countries qualify and go to the Grand final automatically. All the others are NQ – on the voting grid their rows get their own colour (Grid colors → NQ rows).</p>
+        </div>
+        <div id="fsyncBox" class="hide" style="margin:0 0 10px;padding:10px;border:1px solid var(--line);border-radius:12px">
+          <label class="vchk" style="display:inline-flex"><input type="checkbox" id="fson"> <b>Auto: qualifiers of each semi-final go to this page</b></label>
+          <p class="hint" id="fsmsg" style="margin:6px 0 6px"></p>
+          <div class="btns" style="margin:0"><button class="btn" id="fsreset" type="button">Reset manual changes</button></div>
+          <p class="hint" style="margin:6px 0 0">The list is filled automatically with the qualified countries (the top Q set on each Semi-final page, ranked by the Combined result). Countries outside Q are NQ and do not go through. It updates whenever the semi-final votes or Q change. You can still tick extra countries or untick any country below – those manual changes are kept.</p>
+        </div>
         <div class="btns" style="margin:0 0 8px"><button class="btn" id="poolall" type="button">Select all</button><button class="btn" id="poolnone" type="button">Unselect all</button></div>
         <div id="poolList" style="margin-bottom:4px"></div><p class="hint" id="poolmsg" style="margin:4px 0 0"></p></details>
         </div>
@@ -253,10 +264,11 @@ details.fold[open]>summary{margin-bottom:10px}
 <div class="btns subst" id="gtabs2" style="margin:0 0 12px"></div>
 <div class="btns" style="margin:0 0 10px"><button class="btn main" id="gpng" type="button">Download PNG</button></div>
 <details class="fold"><summary>Grid colors</summary>
-<div class="btns" style="margin:0;align-items:end"><div><label for="gl">Lines</label><input type="color" id="gl"></div><div><label for="gh">Header</label><input type="color" id="gh"></div><div><label for="gb">Background</label><input type="color" id="gb"></div><div><label for="gs">Own country</label><input type="color" id="gs"></div><label class="btn" id="gimg" style="position:relative;display:inline-block;cursor:pointer;overflow:hidden">Colors from image<input type="file" id="gimgf" accept="image/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label><button class="btn" id="gpaste" type="button">Paste image</button><button class="btn" id="gres" type="button">Default colors</button></div>
+<div class="btns" style="margin:0;align-items:end"><div><label for="gl">Lines</label><input type="color" id="gl"></div><div><label for="gh">Header</label><input type="color" id="gh"></div><div><label for="gb">Background</label><input type="color" id="gb"></div><div><label for="gs">Own country</label><input type="color" id="gs"></div><div><label for="gnq">NQ rows</label><input type="color" id="gnq"></div><label class="btn" id="gimg" style="position:relative;display:inline-block;cursor:pointer;overflow:hidden">Colors from image<input type="file" id="gimgf" accept="image/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label><button class="btn" id="gpaste" type="button">Paste image</button><button class="btn" id="gres" type="button">Default colors</button></div>
 <p id="gimgm" class="hint" style="margin:8px 0 0"></p></details>
 <div id="gtitle" style="font-weight:800;font-size:1.3rem;margin:0 0 10px;font-family:var(--ff)"></div>
-<div class="gridw" id="grid"></div></div>
+<div class="gridw" id="grid"></div>
+<div id="tieBox" class="hide" style="margin-top:14px;padding:10px;border:1px solid var(--line);border-radius:12px"></div></div>
     <div class="panel" id="oddsPanel" style="margin-top:14px"><h2>Odds – ratings</h2>
       <div class="btns subst" id="otabs" style="margin:0 0 8px"></div>
       <div class="btns" style="margin:0 0 12px;align-items:center"><input type="text" id="oname" maxlength="24" aria-label="Tab name" style="max-width:200px"><button class="btn" id="oadds" type="button">+ Semi-final</button><button class="btn" id="oaddf" type="button">+ Grand final</button><button class="btn" id="odel" type="button">Delete tab</button></div>
@@ -322,7 +334,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp
 function load(){try{var r=localStorage.getItem(KEY);if(r){var s=JSON.parse(r);if(s&&s.names&&s.jury){if(!s.v3){var e0=mm(s);s.jury=s.names.map(function(){var a=[];for(var i=0;i<e0;i++)a.push(-1);return a});s.v3=true;s.saved=false}ensureGrids(s);ensurePages(s);ensureMaster(s);ensureTheme(s);return s}}}catch(e){}
 var s={title:"Scoreboard",c1:"#ff7a18",c2:"#e91e63",themeV:1,mode:"auto",scale:PTS.slice(),saved:false,v3:true,names:DEF.slice()};gen(s);ensureGrids(s);ensurePages(s);ensureMaster(s);ensureTheme(s);return s}
 function newState(){var s={title:"Scoreboard",c1:"#ff7a18",c2:"#e91e63",themeV:1,mode:"auto",scale:PTS.slice(),saved:false,v3:true,names:DEF.slice()};gen(s);ensureGrids(s);ensurePages(s);ensureMaster(s);ensureTheme(s);return s}
-function save(){commitGrid();if(CL&&CL.on){cloudDirty();return}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){commitGrid();if(typeof autoFinal==="function")autoFinal(false);if(CL&&CL.on){cloudDirty();return}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function mm(s){return Math.min(s.scale.length,s.names.length-1)}
 function gen(s,rnd){var n=s.names.length,m=mm(s),st=s.names.map(function(){return Math.random()});
 function pick(skip,mx){var o=[];for(var i=0;i<n;i++)if(i!==skip)o.push({i:i,k:st[i]+Math.random()*.7});o.sort(function(a,b){return b.k-a.k});return o.slice(0,mx).map(function(x){return x.i}).reverse()}
@@ -341,7 +353,7 @@ function applyTheme(){var r=document.documentElement.style;
 var dk=isDark(),tint=mix2(S.c1,S.c2,.5);
 r.setProperty("--bg",mix2(dk?"#0f0e11":"#f7f5f4",tint,dk?.08:.06));r.setProperty("--surface",mix2(dk?"#1a181d":"#ffffff",tint,dk?.11:.03));r.setProperty("--line",mix2(dk?"#34303a":"#ddd8d6",tint,dk?.28:.2));
 r.setProperty("--ink",dk?"#f4f1f5":"#1b1620");r.setProperty("--muted",dk?"#a8a2b0":"#6c6670");
-r.setProperty("--on",(lum(S.c1)+lum(S.c2))/2>165?"#1b1530":"#fff");if(S.mode==="light"||S.mode==="dark")document.documentElement.setAttribute("data-theme",S.mode);else document.documentElement.removeAttribute("data-theme");r.setProperty("--c1",S.c1);r.setProperty("--c2",S.c2);r.setProperty("--gl",S.gl||S.c2);if(S.gh)r.setProperty("--ght",lum(S.gh)>140?"#111":"#fff");else r.removeProperty("--ght");r.setProperty("--gs",S.gs||S.c1);if(S.gh)r.setProperty("--gh",S.gh);else r.removeProperty("--gh");if(S.gb){r.setProperty("--gb",S.gb);var q=parseInt(S.gb.slice(1),16),L=((q>>16)*299+((q>>8)&255)*587+(q&255)*114)/1000;r.setProperty("--gt",L>140?"#111":"#fff")}else{r.removeProperty("--gb");r.removeProperty("--gt")}$("gb").value=S.gb||r.getPropertyValue("--surface").trim();$("gl").value=S.gl||S.c2;$("gs").value=S.gs||S.c1;$("gh").value=S.gh||r.getPropertyValue("--surface").trim();}
+r.setProperty("--on",(lum(S.c1)+lum(S.c2))/2>165?"#1b1530":"#fff");if(S.mode==="light"||S.mode==="dark")document.documentElement.setAttribute("data-theme",S.mode);else document.documentElement.removeAttribute("data-theme");r.setProperty("--c1",S.c1);r.setProperty("--c2",S.c2);r.setProperty("--gl",S.gl||S.c2);if(S.gh)r.setProperty("--ght",lum(S.gh)>140?"#111":"#fff");else r.removeProperty("--ght");r.setProperty("--gs",S.gs||S.c1);if(S.gh)r.setProperty("--gh",S.gh);else r.removeProperty("--gh");if(S.gb){r.setProperty("--gb",S.gb);var q=parseInt(S.gb.slice(1),16),L=((q>>16)*299+((q>>8)&255)*587+(q&255)*114)/1000;r.setProperty("--gt",L>140?"#111":"#fff")}else{r.removeProperty("--gb");r.removeProperty("--gt")}$("gb").value=S.gb||r.getPropertyValue("--surface").trim();var nqb=S.gb||r.getPropertyValue("--surface").trim();if(!/^#[0-9a-f]{6}$/i.test(nqb))nqb="#ffffff";var nqc=S.gnq||mix2(nqb,"#e03a3a",.35);r.setProperty("--gnq",nqc);r.setProperty("--gnqt",lum(nqc)>140?"#111":"#fff");$("gnq").value=nqc;$("gl").value=S.gl||S.c2;$("gs").value=S.gs||S.c1;$("gh").value=S.gh||r.getPropertyValue("--surface").trim();}
 function fillSetup(){$("title").value=S.title;$("c1").value=S.c1;$("c2").value=S.c2;poolEns();$("names").value=S.master.join("\n");$("scale").value=S.scale.join(", ");fillVoters();applyFont();fillFonts();renderTabs();$("gname").value=S.grids[SEL].name;if(S.saved)grid();applyTheme();if($("dtxt"))dFill();renderTheme()}
 function fillVoters(){var v=$("voter"),cur=+v.value||0,vs=voters(S);
 v.innerHTML=vs.length?vs.map(function(o,i){return'<option value="'+i+'">'+esc(dn(o.name))+(o.p<0?' (extra)':'')+'</option>'}).join(""):'<option value="">– no voters –</option>';
@@ -384,11 +396,12 @@ vs=vs.map(function(v,i){return{v:v,i:i}}).sort(function(a,b){return((a.v.p<0)-(b
 return{vs:vs,cell:cell,jt:jt}}
 function negAmt(g,nm){var o=g.neg||{},x=Math.abs(parseFloat(String((o.v||{})[norm(nm)]).replace(",",".")));if(!(x>0))return 0;return Math.round(o.mode==="pct"?(o.base>0?o.base:0)*x/100:x)}
 function negArr(g){return S.names.map(function(nm){return -negAmt(g,nm)})}
+function tbCmp(tb,names,tot){tb=Array.isArray(tb)?tb:[];var pr=names.map(function(n){var i=tb.indexOf(norm(n));return i<0?1e9:i});return function(a,b){return tot[b]-tot[a]||pr[a]-pr[b]||a-b}}
 function gridModel(){commitGrid();var g=S.grids[SEL],comb=VIEW==="combined",
 jg=comb?S.grids.filter(isJury):(isNeg(g)?[]:[g]),tg=comb?S.grids.filter(isTele):[],ng=comb?S.grids.filter(isNeg):(isNeg(g)?[g]:[]),J=juryCells(jg),
 tv=tg.map(function(x){return juryCells([x]).jt}),nv=ng.map(negArr),
 tot=S.names.map(function(_,i){return J.jt[i]+tv.reduce(function(a,t){return a+t[i]},0)+nv.reduce(function(a,t){return a+t[i]},0)}),
-ord=S.names.map(function(_,i){return i}).sort(function(a,b){return tot[b]-tot[a]||a-b}),
+ord=S.names.map(function(_,i){return i}).sort(tbCmp(S.tb,S.names,tot)),
 cols=[{k:"rk",t:"#"},{k:"nm",t:"Participant"},{k:"tot",t:"Total"}];
 if(comb&&jg.length&&(tg.length||ng.length))cols.push({k:"jur",t:"Jury"});
 J.vs.forEach(function(vo){cols.push({k:"vot",key:vo.key,p:vo.p,t:dn(vo.name),f:fl(vo.name),fh:fh(vo.name),im:INM(vo.name)})});
@@ -402,20 +415,34 @@ if(c.k==="jur")return{t:String(J.jt[i]),h:1,b:1};
 if(c.k==="tel")return{t:String(tv[c.gi][i]),h:1,b:1};
 if(c.k==="neg")return{t:nv[c.gi][i]?String(nv[c.gi][i]):"",h:1,b:1};
 return{t:String(tot[i]),h:1,b:1}})});
-return{cols:cols,rows:rows,comb:comb}}
+var nq=ord.map(function(_,r){return false});if(isSemiPage(S.pg)&&S.names.length>pageQ(S.pg)&&tot.some(function(t){return t!==0}))nq=nq.map(function(_,r){return r>=pageQ(S.pg)});
+var ties=[],gi=0;while(gi<ord.length){var gj=gi;while(gj+1<ord.length&&tot[ord[gj+1]]===tot[ord[gi]])gj++;
+if(gj>gi&&tot[ord[gi]]!==0)ties.push({tot:tot[ord[gi]],from:gi+1,m:ord.slice(gi,gj+1).map(function(i){return{k:norm(S.names[i]),nm:S.names[i]}})});gi=gj+1}
+return{cols:cols,rows:rows,comb:comb,nq:nq,ties:ties}}
 function gridHtml(M){var UC={rk:"cn",nm:"cp",tot:"ct",pts:"ct",jur:"cj",vot:"cv",tel:"ce",neg:"ce"},
 h='<table><colgroup>'+M.cols.map(function(c){return'<col class="'+UC[c.k]+'">'}).join("")+'</colgroup><thead><tr>';
 M.cols.forEach(function(c){if(c.k==="vot"&&c.f&&!c.im)h+='<th class="fg" title="'+esc(c.t)+'"><i class="fl">'+c.fh+'</i></th>';else if(c.k==="vot")h+='<th class="v" title="'+esc(c.t)+'"><span>'+esc(c.t)+'</span>'+(c.im?'<i class="fl">'+c.fh+'</i>':'')+'</th>';
 else h+='<th'+(c.k==="rk"||c.k==="nm"?'':' class="b"')+'>'+esc(c.t)+'</th>'});
 h+='</tr></thead><tbody>';
-M.rows.forEach(function(row){h+='<tr>';row.forEach(function(d){
+M.rows.forEach(function(row,ri){h+='<tr'+(M.nq&&M.nq[ri]?' class="nq"':'')+'>';row.forEach(function(d){
 if(d.self)h+='<td class="self"></td>';
 else if(d.l)h+='<td class="l"><i class="fl">'+d.fh+'</i> '+esc(d.t)+'</td>';
 else h+='<td'+(d.h?' class="hc'+(d.b?' b':'')+'"':'')+'>'+d.t+'</td>'});h+='</tr>'});
 return h+'</tbody></table>'}
+function renderTies(M){var b=$("tieBox");if(!b)return;if(!M.ties||!M.ties.length){b.classList.add("hide");b.innerHTML="";return}
+var h='<div class="sub" style="margin:0 0 6px">Ties – you decide who is ahead</div><p class="hint" style="margin:0 0 8px">These countries have the same Total. Use the arrows to put one above the other. Your choice is kept for this page (it also decides who qualifies).</p>';
+M.ties.forEach(function(t){h+='<div style="margin:0 0 10px"><div class="hint" style="margin:0 0 4px">'+t.tot+' pts – places '+t.from+'–'+(t.from+t.m.length-1)+'</div>';
+t.m.forEach(function(x,i){h+='<div class="btns" style="margin:0 0 4px;align-items:center"><span style="min-width:44px;font-weight:700">'+(t.from+i)+'.</span><span style="flex:1;min-width:120px"><i class="fl">'+fh(x.nm)+'</i> '+esc(dn(x.nm))+'</span><button class="btn" type="button" data-tk="'+esc(x.k)+'" data-td="-1"'+(i?'':' disabled')+' aria-label="Move up">▲</button><button class="btn" type="button" data-tk="'+esc(x.k)+'" data-td="1"'+(i<t.m.length-1?'':' disabled')+' aria-label="Move down">▼</button></div>'});h+='</div>'});
+b.innerHTML=h;b.classList.remove("hide")}
+document.addEventListener("click",function(e){var bt=e.target.closest&&e.target.closest("button[data-tk]");if(!bt||bt.disabled)return;
+var M=gridModel(),k=bt.dataset.tk,d=+bt.dataset.td,t=M.ties.filter(function(g){return g.m.some(function(x){return x.k===k})})[0];if(!t)return;
+var ks=t.m.map(function(x){return x.k}),i=ks.indexOf(k),j=i+d;if(j<0||j>=ks.length)return;
+if(!Array.isArray(S.tb))S.tb=[];ks.forEach(function(x){if(S.tb.indexOf(x)<0)S.tb.push(x)});
+var pos=ks.map(function(x){return S.tb.indexOf(x)}).sort(function(a,b){return a-b}),no=ks.slice();no[i]=ks[j];no[j]=ks[i];
+no.forEach(function(x,n){S.tb[pos[n]]=x});save();grid();renderPool()});
 function gridTitle(){var g=S.grids[SEL],pn=(S.pages&&S.pages[S.pg]&&S.pages[S.pg].name)||"",lb=VIEW==="combined"?"Combined":(isTele(g)?"Televoting":isNeg(g)?"Minus points":"Jury voting");
 return S.title+(pn?" | "+pn:" |")+" - "+lb}
-function grid(){$("gtitle").textContent=gridTitle();$("grid").innerHTML=gridHtml(gridModel());$("gridPanel").classList.remove("hide");sizeGrid()}
+function grid(){$("gtitle").textContent=gridTitle();var M=gridModel();$("grid").innerHTML=gridHtml(M);renderTies(M);$("gridPanel").classList.remove("hide");sizeGrid()}
 function sizeGrid(){var g=$("grid"),t=g.querySelector("table");if(!t)return;var av=g.clientWidth||900,U={cn:1.15,cp:6.2,ct:2,cj:1.55,ce:1.55,cv:1,cg:2},cols=[].slice.call(t.querySelectorAll("col")),u=0,R=Math.round;
 cols.forEach(function(c){u+=U[c.className]});var cs=Math.max(28,Math.min(60,Math.floor(av/u)));g.style.setProperty("--cs",cs+"px");
 var sum=0;cols.forEach(function(c){var w=R(cs*U[c.className]);c.style.width=w+"px";sum+=w});t.style.width=sum+"px"}
@@ -485,7 +512,9 @@ var gs=pick(function(c){return sat(c)*100+dist(c,bg)/4},45,[bg,hd]);
 if(!gs)gs=mix(hd,lm(hd)>140?0:255,.4);
 var ln=pick(function(c){return dist(c,bg)},35,[hd,gs]);
 if(!ln)ln=mix(bg,lm(bg)>140?0:255,.45);
-S.gb=toHex(bg);S.gh=toHex(hd);S.gs=toHex(gs);S.gl=toHex(ln);applyTheme();save();if(S.saved)grid()}
+var nq=pick(function(c){return dist(c,bg)},30,[hd,gs,ln]);
+if(!nq)nq=mix(bg,lm(bg)>140?0:255,.2);
+S.gnq=toHex(nq);S.gb=toHex(bg);S.gh=toHex(hd);S.gs=toHex(gs);S.gl=toHex(ln);applyTheme();save();if(S.saved)grid()}
 function useImageFile(f){var m=$("gimgm");if(!f)return;m.textContent="";
 function fail(){m.textContent="Could not read this image. Try a JPG or PNG."}
 var fr=new FileReader();fr.onerror=fail;fr.onload=function(){var im=new Image();im.onload=function(){try{applyImage(im);m.textContent="Colors applied."}catch(e){fail()}};im.onerror=fail;im.src=fr.result};
@@ -520,9 +549,9 @@ m.textContent="Font: "+name+(ok?"":" (too large to remember after reload)")}).ca
 fr.readAsDataURL(f);inp.value=""});
 try{var fs=JSON.parse(localStorage.getItem(FKEY)||"null");if(fs&&fs.name&&fs.data)regFont(fs.name,fs.data).then(function(){if(S.saved)grid()}).catch(function(){})}catch(e){}
 FF=FBASE;applyFont();fillFonts();
-["gl","gh","gs","gb"].forEach(function(id){$(id).addEventListener("input",function(){S[id]=$(id).value;applyTheme();save()})});
+["gl","gh","gs","gb","gnq"].forEach(function(id){$(id).addEventListener("input",function(){S[id]=$(id).value;applyTheme();save()})});
 $("clr").addEventListener("click",function(){if(isNeg(S.grids[SEL])){S.grids[SEL].neg.v={};save();negUI();if(S.saved)grid();return}gen(S);save();fillSlots();if(S.saved)grid()});
-$("gres").addEventListener("click",function(){S.gl=S.gh=S.gs=S.gb=null;applyTheme();save()});
+$("gres").addEventListener("click",function(){S.gl=S.gh=S.gs=S.gb=S.gnq=null;applyTheme();save()});
 function renameCore(n){commitGrid();
 var old=S.names,ix={},oldK=old.map(norm);n.forEach(function(nm,i){ix[norm(nm)]=i});
 S.grids.forEach(function(g){var oj=g.jury,sc=g.scale,om=Math.min(sc.length,old.length-1),ops=sc.slice(sc.length-om),jm={};
@@ -557,13 +586,14 @@ $("names").addEventListener("change",applyNames);
 var DL=null,EF='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 try{if(window.claude&&claude.use)claude.use("downloads").then(function(d){DL=d;if(d)document.querySelectorAll(".dl").forEach(function(b){b.classList.remove("hide")})}).catch(function(){})}catch(e){}
 function lum(h){var q=parseInt(h.slice(1),16);return((q>>16)*299+((q>>8)&255)*587+(q&255)*114)/1000}
-function pal(){var cs=getComputedStyle(document.documentElement),g=function(k){return cs.getPropertyValue(k).trim()},ink=g("--ink")||"#111",bg=g("--bg")||"#fff",sf=g("--surface")||"#fff";
+function pal0(){var cs=getComputedStyle(document.documentElement),g=function(k){return cs.getPropertyValue(k).trim()},ink=g("--ink")||"#111",bg=g("--bg")||"#fff",sf=g("--surface")||"#fff";
 return{ink:ink,bg:bg,line:S.gl||S.c2,self:S.gs||S.c1,head:S.gh||sf,cell:S.gb||bg,hink:S.gh?(lum(S.gh)>140?"#111":"#fff"):ink,txt:S.gb?(lum(S.gb)>140?"#111":"#fff"):ink}}
+function pal(){var o=pal0(),cb=o.cell;if(!/^#[0-9a-f]{6}$/i.test(cb))cb="#ffffff";var c=S.gnq||mix2(cb,"#e03a3a",.35);o.nqc=c;o.nqt=lum(c)>140?"#111":"#fff";return o}
 function drawTable(o){var sc=2,W=o.w.reduce(function(a,b){return a+b},0),T=o.title?64:0,k=o.fs||22,nk=o.nfs||k,H=T+o.hh+o.rows.length*o.rh,c=document.createElement("canvas");
 c.width=W*sc;c.height=H*sc;var x=c.getContext("2d");x.scale(sc,sc);x.fillStyle=o.bg;x.fillRect(0,0,W,H);
 if(o.title){x.fillStyle=o.ink;x.font='700 30px '+FF;x.textBaseline="middle";x.textAlign="left";x.fillText(o.title,14,T/2)}
-function cell(cx,cy,w,h,d,hd){x.fillStyle=d.self?o.self:(hd||d.h)?o.head:o.cell;x.fillRect(cx,cy,w,h);x.strokeStyle=o.line;x.lineWidth=1;x.strokeRect(cx+.5,cy+.5,w-1,h-1);
-if(d.self)return;x.fillStyle=(hd||d.h)?o.hink:o.txt;x.textBaseline="middle";var mid=cy+h/2;
+function cell(cx,cy,w,h,d,hd,nq){x.fillStyle=d.self?o.self:(nq&&!hd&&!d.h)?o.nqc:(hd||d.h)?o.head:o.cell;x.fillRect(cx,cy,w,h);x.strokeStyle=o.line;x.lineWidth=1;x.strokeRect(cx+.5,cy+.5,w-1,h-1);
+if(d.self)return;x.fillStyle=(hd||d.h)?o.hink:nq?o.nqt:o.txt;x.textBaseline="middle";var mid=cy+h/2;
 if(d.v){var off=0;if(d.im){var z=Math.round(w*.8);flagImg(x,d.t,cx+w/2-z/2,cy+h-z-5,z);off=z+8}x.save();x.translate(cx+w/2,cy+h/2);x.rotate(-Math.PI/2);x.textAlign="left";x.font=(d.b?'800 ':'700 ')+(o.vfs||k)+'px '+FF;x.fillText(d.t||"",-h/2+9+off,0);x.restore();return}
 if(d.l){var px=cx+10;x.textAlign="left";x.textBaseline="alphabetic";if(d.f){x.font=Math.round(nk*1.3)+'px '+EF;var fm=x.measureText(d.f),fy=mid+nk*.64;if(fm&&fm.actualBoundingBoxAscent!=null&&fm.actualBoundingBoxAscent+fm.actualBoundingBoxDescent>0)fy=mid+1+(fm.actualBoundingBoxAscent-fm.actualBoundingBoxDescent)/2;if(NATIVE&&!CI(d.t))x.fillText(d.f,px,fy);else flagImg(x,d.t,px,mid-nk*.65,nk*1.3);px+=Math.round(nk*1.85)}
 x.font=(o.fs?'500 ':'600 ')+nk+'px '+FF;x.save();x.beginPath();x.rect(cx,cy,w-4,h);x.clip();x.fillText(d.t||"",px,mid+nk*.36);x.restore();return}
@@ -572,7 +602,7 @@ x.textAlign="center";var s=d.f||d.t||"";
 if(hd&&d.f&&!/^[A-Z0-9 ]+$/.test(d.f))x.font=Math.round(k*1.48)+'px '+EF;else x.font=(d.b?'800 ':hd?'700 ':'')+k+'px '+FF;
 x.fillText(s,cx+w/2,d.vf?cy+h-Math.round(k*.95):mid)}
 var cx=0;o.hdr.forEach(function(d,i){cell(cx,T,o.w[i],o.hh,d,true);cx+=o.w[i]});
-o.rows.forEach(function(r,ri){var cx=0,cy=T+o.hh+ri*o.rh;r.forEach(function(d,i){cell(cx,cy,o.w[i],o.rh,d,false);cx+=o.w[i]})});return c}
+o.rows.forEach(function(r,ri){var cx=0,cy=T+o.hh+ri*o.rh;r.forEach(function(d,i){cell(cx,cy,o.w[i],o.rh,d,false,o.nq&&o.nq[ri]);cx+=o.w[i]})});return c}
 function withFonts(txt,fn){var f=S.font,p=[loadFlags(allNames())];if(f&&document.fonts&&document.fonts.load){var q=f.replace(/["\\]/g,"");p.push(document.fonts.load('600 22px "'+q+'"'),document.fonts.load('700 22px "'+q+'"'))}Promise.all(p).then(function(){fn()},function(){fn()})}
 function savePng(c,name){c.toBlob(function(b){if(!b)return;if(DL)DL.save({filename:name,data:b}).catch(function(e){if(!e||e.code!=="declined")showPng(c)});else showPng(c)},"image/png")}
 function showPng(c){var d=$("pngView");d.querySelector("img").src=c.toDataURL("image/png");d.classList.remove("hide")}
@@ -584,7 +614,7 @@ hd=M.cols.map(function(c){var fg=c.k==="vot"&&c.f&&!c.im,vt=c.k==="vot"&&(!c.f||
 withFonts(allFlags(),function(){var vfs=R(cw*.42),mc=document.createElement("canvas").getContext("2d"),mw=0;mc.font='800 '+vfs+'px '+FF;
 M.cols.forEach(function(c){if(c.k==="vot"&&(!c.f||c.im))mw=Math.max(mw,mc.measureText(c.t).width+(c.im?Math.round(cw*.8)+8:0))});
 var hh=Math.max(R(cw*1.13),Math.ceil(mw)+18);
-savePng(drawTable(Object.assign({},pal(),{title:gridTitle(),w:w,hh:hh,rh:cw,fs:R(cw*.5),nfs:R(cw*.58),vfs:vfs,hdr:hd,rows:M.rows})),M.comb?"voting-grid-combined.png":"voting-grid.png")})}
+savePng(drawTable(Object.assign({},pal(),{title:gridTitle(),w:w,hh:hh,rh:cw,fs:R(cw*.5),nfs:R(cw*.58),vfs:vfs,hdr:hd,rows:M.rows,nq:M.nq})),M.comb?"voting-grid-combined.png":"voting-grid.png")})}
 $("gpng").addEventListener("click",gridPng);
 $("dlProj").addEventListener("click",function(){commitGrid();var j=JSON.stringify(S);if(DL)DL.save({filename:"scoreboard-project.json",data:j}).catch(function(){});else{$("pasteJ").value=j;$("lmsg").textContent="Copy this text and save it as a .json file (e.g. in Notepad)."}});
 function loadProject(txt){var m=$("lmsg");try{var o=JSON.parse(txt);if(!o||!Array.isArray(o.names)||o.names.length<3)throw 0;var n=o.names.length;
@@ -641,7 +671,7 @@ $("thGrid").addEventListener("click",function(e){var b=e.target.closest&&e.targe
 ["c1","c2"].forEach(function(id){$(id).addEventListener("input",thSel)});
 $("thSwap").addEventListener("click",function(){thSet(S.c2,S.c1)});
 $("thMode").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-mode]");if(!b)return;S.mode=b.dataset.mode;applyTheme();save();renderTheme()});
-$("thGridBtn").addEventListener("click",function(){S.gh=S.c1;S.gs=S.c2;S.gl=S.c2;applyTheme();save();if(S.saved)grid()});
+$("thGridBtn").addEventListener("click",function(){S.gh=S.c1;S.gs=S.c2;S.gl=S.c2;S.gnq=null;applyTheme();save();if(S.saved)grid()});
 var KCAL=1.43;
 function newOdds(name,type){return{name:name,type:type,q:10,off:[],r:{}}}
 function ensureOdds(){if(!S.odds||!Array.isArray(S.odds.tabs)||!S.odds.tabs.length)S.odds={sel:0,tabs:[newOdds("Semi-final 1","semi")]};
@@ -754,8 +784,38 @@ S.pool=S.master.slice();var mk=S.master.map(norm);S.out=mk.filter(function(k){re
 function renderPool(){poolEns();var nk=S.names.map(norm);
 if($("poolPg"))$("poolPg").textContent=(S.pages&&S.pages[S.pg]?S.pages[S.pg].name:"")+" ("+S.names.length+"/"+S.master.length+")";
 $("poolList").innerHTML=S.master.map(function(nm){var k=norm(nm);return'<label class="vchk"><input type="checkbox" data-k="'+esc(k)+'"'+(nk.indexOf(k)>=0?' checked':'')+'> <i class="fl">'+fh(nm)+'</i> '+esc(dn(nm))+'</label>'}).join("");
-$("poolall").classList.toggle("hide",!S.out.length)}
-function poolApply(want){applyPageNames(want);renderPool()}
+$("poolall").classList.toggle("hide",!S.out.length);fsRender()}
+function poolApply(want){if(isFinalPage(S.pg)){var f=fsEns(),auto=f.on?fsAuto():null;if(auto){var wk=want.map(norm);f.add=wk.filter(function(k){return !auto[k]});f.rem=Object.keys(auto).filter(function(k){return wk.indexOf(k)<0})}}applyPageNames(want);renderPool()}
+var FSB=false;
+function pageQ(i){var d=i===S.pg?S:(S.pages[i]&&S.pages[i].d);var v=d?Math.floor(+d.qn):0;return v>=1?v:10}
+function fsEns(){var f=S.fsync;if(!f||typeof f!=="object")f=S.fsync={};if(f.on!==false)f.on=true;if(!Array.isArray(f.add))f.add=[];if(!Array.isArray(f.rem))f.rem=[];return f}
+function isFinalPage(i){var p=S.pages&&S.pages[i];return !!p&&/final/i.test(p.name)&&!/semi/i.test(p.name)}
+function isSemiPage(i){var p=S.pages&&S.pages[i];return !!p&&/semi/i.test(p.name)}
+function pageTop(i,n){var d=i===S.pg?S:(S.pages[i]&&S.pages[i].d);if(!d||!Array.isArray(d.names)||!Array.isArray(d.grids))return null;
+if(i===S.pg)commitGrid();var sn=S.names,sg=S.grids,res=null;S.names=d.names;S.grids=d.grids;
+try{var gs=d.grids,J=juryCells(gs.filter(isJury)),tv=gs.filter(isTele).map(function(x){return juryCells([x]).jt}),nv=gs.filter(isNeg).map(negArr),
+tot=d.names.map(function(_,k){return J.jt[k]+tv.reduce(function(a,t){return a+t[k]},0)+nv.reduce(function(a,t){return a+t[k]},0)});
+if(tot.some(function(t){return t!==0}))res=d.names.map(function(_,k){return k}).sort(tbCmp(d.tb,d.names,tot)).slice(0,n).map(function(k){return d.names[k]})}
+catch(e){res=null}finally{S.names=sn;S.grids=sg}return res}
+function fsAuto(){var f=fsEns(),set={},any=false;
+S.pages.forEach(function(p,i){if(isSemiPage(i)){var t=pageTop(i,pageQ(i));if(t){any=true;t.forEach(function(x){set[norm(x)]=1})}}});return any?set:null}
+function autoFinal(inclCur){if(FSB||!S||!Array.isArray(S.pages)||!Array.isArray(S.master))return;var f=fsEns();if(!f.on)return;var auto=fsAuto();if(!auto)return;FSB=true;
+try{S.pages.forEach(function(pg,fi){if(!isFinalPage(fi)||(fi===S.pg&&!inclCur))return;
+var want=S.master.filter(function(nm){var k=norm(nm);return(auto[k]||f.add.indexOf(k)>=0)&&f.rem.indexOf(k)<0});if(want.length<3)return;
+var have=(fi===S.pg?S.names:(S.pages[fi].d||{}).names)||[],hk=have.map(norm),wk=want.map(norm);
+if(hk.length===wk.length&&wk.every(function(k){return hk.indexOf(k)>=0}))return;
+if(fi===S.pg){commitGrid();renameCore(want);fillVoters();if(S.saved)grid();prev();renderOdds()}
+else{var sel=SEL;stashCur();var cur=S.pg,d=S.pages[fi].d;S.pages[fi].d=null;pgLoad(d);S.pg=fi;renameCore(want);var o={};PK.forEach(function(k){o[k]=S[k]});S.pages[fi].d=o;S.pg=cur;restoreCur(sel)}})}
+finally{FSB=false}}
+function fsRender(){var b=$("fsyncBox");if(!b)return;var qb=$("qBox"),sm=isSemiPage(S.pg);if(qb){qb.classList.toggle("hide",!sm);if(sm&&document.activeElement!==$("qn"))$("qn").value=Math.min(pageQ(S.pg),S.names.length)}var show=isFinalPage(S.pg);b.classList.toggle("hide",!show);if(!show)return;var f=fsEns(),auto=fsAuto(),m=[];
+$("fson").checked=f.on;
+function lst(a){return a.map(function(k){var nm=S.master.filter(function(x){return norm(x)===k})[0];return dn(nm===undefined?k:nm)}).join(", ")}
+if(!f.on)m.push("Auto is off – the list is fully manual.");else if(!auto)m.push("No semi-final votes yet – the list will fill itself as soon as there are some.");
+else{if(f.add.length)m.push("Added by hand: "+lst(f.add)+".");if(f.rem.length)m.push("Removed by hand: "+lst(f.rem)+".");if(!f.add.length&&!f.rem.length)m.push("No manual changes.")}
+$("fsmsg").textContent=m.join(" ")}
+$("qn").addEventListener("change",function(){S.qn=Math.min(250,Math.max(1,Math.floor(+this.value)||10));save();if(S.saved)grid();renderPool()});
+$("fson").addEventListener("change",function(){fsEns().on=this.checked;autoFinal(true);save();renderPool()});
+$("fsreset").addEventListener("click",function(){var f=fsEns();f.add=[];f.rem=[];autoFinal(true);save();renderPool()});
 $("poolList").addEventListener("change",function(e){var k=e.target.dataset.k;if(k===undefined)return;poolEns();var on=e.target.checked,nk=S.names.map(norm),m=$("poolmsg");m.textContent="";
 var want=S.master.filter(function(q){var x=norm(q);return x===k?on:nk.indexOf(x)>=0});
 if(want.length<3){e.target.checked=!on;m.textContent="At least 3 countries have to take part.";return}
@@ -801,9 +861,9 @@ $("qclear").addEventListener("click",function(){S.qual=[];save();renderAnn()});
 $("qxclr").addEventListener("click",function(){S.qx=[];save();renderAnn()});
 $("qlist").addEventListener("change",function(e){annEns();var t=e.target,k=t.dataset.q!==undefined?t.dataset.q:t.dataset.x;if(k===undefined)return;var arr=t.dataset.q!==undefined?S.qual:S.qx,i=arr.indexOf(k);if(t.checked&&i<0)arr.push(k);else if(!t.checked&&i>=0)arr.splice(i,1);save();renderAnn()});
 $("qres").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-qk]");if(!b)return;var A=annEns(),k=b.dataset.qk;if(A.rv.indexOf(k)<0){A.rv.push(k);annJust=k}save();renderAnn()});
-var PK=["names","scale","jury","xv","skip","grids","odds","saved","pool","out","qual","qx","ann"];
+var PK=["names","scale","jury","xv","skip","grids","odds","saved","pool","out","qual","qx","ann","qn","tb"];
 function pgData(s,name,type){var t={names:s.names.slice(),scale:PTS.slice(),saved:false};gen(t);ensureGrids(t);
-return{qual:[],qx:[],ann:null,pool:t.names.slice(),out:[],names:t.names,scale:t.scale,jury:t.jury,xv:t.xv||[],skip:t.skip,grids:t.grids,odds:{sel:0,tabs:[newOdds(name,type)]},saved:false}}
+return{qn:10,tb:[],qual:[],qx:[],ann:null,pool:t.names.slice(),out:[],names:t.names,scale:t.scale,jury:t.jury,xv:t.xv||[],skip:t.skip,grids:t.grids,odds:{sel:0,tabs:[newOdds(name,type)]},saved:false}}
 function ensurePages(s){var df=[["Semi-final 1","semi"],["Semi-final 2","semi"],["Grand final","final"]];
 if(!Array.isArray(s.pages)||!s.pages.length){s.pages=df.map(function(x,i){return{name:x[0],d:null}});s.pg=0}
 if(!(s.pg>=0&&s.pg<s.pages.length))s.pg=0;
@@ -829,7 +889,7 @@ if(S.pages.length<2){b.textContent="Need at least 1 page";setTimeout(function(){
 if(!pgT){b.textContent="Click again to delete";pgT=setTimeout(function(){pgT=null;b.textContent="Delete page"},2500);return}
 clearTimeout(pgT);pgT=null;b.textContent="Delete page";commitGrid();
 var idx=S.pg,t=idx>0?idx-1:1,n=S.pages[t].d;S.pages.splice(idx,1);var ni=t>idx?t-1:t;S.pages[ni].d=null;S.pg=ni;pgLoad(n);save();pgRefresh()});
-fillSetup();fillPick();dInit();prev();renderOdds();renderPages();
+fillSetup();fillPick();dInit();prev();renderOdds();renderPages();autoFinal(true);
 
 (function(){var SK=KEY+"-tab",TABS=[["setup","Setup"],["votes","Votes & grid"],["odds","Odds"],["ann","Announcement"],["draw","Draw"],["theme","Theme"],["project","Project"]],
 BYID={gridPanel:"votes",oddsPanel:"odds",annPanel:"ann",drawPanel:"draw"},BYH={"Settings":"setup","Voting grids":"votes","Save project":"project","Theme":"theme"},cur="votes";
