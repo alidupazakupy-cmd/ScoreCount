@@ -130,8 +130,11 @@ body.locked .wrap{display:none}
 .qxd{opacity:.55;text-decoration:line-through}
 .hide{display:none}
 .sec-hide{display:none!important}
-.stick{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--bg);background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:16px;padding:6px;margin:0 0 8px}
+.stick{position:-webkit-sticky;position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--bg);background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:16px;padding:6px;margin:0 0 8px}
+.subst{position:-webkit-sticky;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--stickh,0px));z-index:25;background:var(--surface);background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:12px;padding:6px}
+@media(max-width:600px){#secTabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#secTabs::-webkit-scrollbar{display:none}#secTabs .btn{flex:1 0 auto;white-space:nowrap;padding-top:6px;padding-bottom:6px}}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
+#pgtabsS{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}#pgtabsS::-webkit-scrollbar{display:none}#pgtabsS .hint{display:none}#pgtabsS .btn{flex:1 0 auto;padding-top:6px;padding-bottom:6px;white-space:nowrap}
 .tabs .btn{flex:1 1 auto;text-align:center}
 .tabs .btn.on{background:var(--grad);color:var(--on);border:0}
 details.fold{border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:0 0 12px;background:var(--bg)}
@@ -168,7 +171,7 @@ details.fold[open]>summary{margin-bottom:10px}
     <div class="btns pgb" id="pgtabsA" style="margin:0 0 8px"></div>
     <div class="btns" style="margin:0;align-items:center"><input type="text" id="pgname" maxlength="24" aria-label="Page name" style="max-width:200px"><button class="btn" id="pgadd" type="button">+ Page</button><button class="btn" id="pgdel" type="button">Delete page</button></div>
   </div>
-  <div class="stick"><div class="tabs" id="secTabs"></div></div>
+  <div class="stick"><div class="tabs" id="secTabs"></div><div class="btns pgb" id="pgtabsS" style="margin:6px 0 0"></div></div>
 
   <div id="setup">
     <div class="panel">
@@ -201,7 +204,7 @@ details.fold[open]>summary{margin-bottom:10px}
 
     <div class="panel">
       <h2>Voting grids</h2>
-      <div class="btns" id="gtabs" style="margin:0 0 8px"></div>
+      <div class="btns subst" id="gtabs" style="margin:0 0 8px"></div>
       <div class="btns" style="margin:0 0 12px;align-items:center"><input type="text" id="gname" maxlength="24" aria-label="Grid name" style="max-width:200px"><button class="btn" id="gadd" type="button">+ Jury grid</button><button class="btn" id="gaddt" type="button">+ Televote</button><button class="btn" id="gaddn" type="button">+ Minus points</button><button class="btn" id="gdel" type="button">Delete grid</button></div>
       <details class="fold"><summary>What are the grid types?</summary>
         <p class="hint" style="margin:0">Jury grid: every participant is also a voter and gives points from the scale to the others. Televote: works like a jury grid (own voters and scale), but in “Combined” its voters are hidden and only the televote result is shown; in a new televote tab nobody votes yet. Minus points: pick a participant and type how many minus points it gets (or a percent of the potential minus points – more than 100% is allowed). They are subtracted from the total and shown as their own column in “Combined”. Leave it empty and nothing changes.</p></details>
@@ -247,7 +250,7 @@ details.fold[open]>summary{margin-bottom:10px}
       <div style="margin-top:10px"><label for="pasteJ">…or paste project JSON here (you can also drop a .json file on this box)</label><textarea id="pasteJ" style="min-height:90px" placeholder="{ ... }"></textarea><div class="btns"><button class="btn" id="pasteBtn" type="button">Load pasted JSON</button></div><p class="hint" id="lmsg"></p></div>
     </div>
     <div class="panel hide" id="gridPanel" style="margin-top:14px"><h2>Voting grid</h2>
-<div class="btns" id="gtabs2" style="margin:0 0 12px"></div>
+<div class="btns subst" id="gtabs2" style="margin:0 0 12px"></div>
 <div class="btns" style="margin:0 0 10px"><button class="btn main" id="gpng" type="button">Download PNG</button></div>
 <details class="fold"><summary>Grid colors</summary>
 <div class="btns" style="margin:0;align-items:end"><div><label for="gl">Lines</label><input type="color" id="gl"></div><div><label for="gh">Header</label><input type="color" id="gh"></div><div><label for="gb">Background</label><input type="color" id="gb"></div><div><label for="gs">Own country</label><input type="color" id="gs"></div><label class="btn" id="gimg" style="position:relative;display:inline-block;cursor:pointer;overflow:hidden">Colors from image<input type="file" id="gimgf" accept="image/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label><button class="btn" id="gpaste" type="button">Paste image</button><button class="btn" id="gres" type="button">Default colors</button></div>
@@ -255,7 +258,7 @@ details.fold[open]>summary{margin-bottom:10px}
 <div id="gtitle" style="font-weight:800;font-size:1.3rem;margin:0 0 10px;font-family:var(--ff)"></div>
 <div class="gridw" id="grid"></div></div>
     <div class="panel" id="oddsPanel" style="margin-top:14px"><h2>Odds – ratings</h2>
-      <div class="btns" id="otabs" style="margin:0 0 8px"></div>
+      <div class="btns subst" id="otabs" style="margin:0 0 8px"></div>
       <div class="btns" style="margin:0 0 12px;align-items:center"><input type="text" id="oname" maxlength="24" aria-label="Tab name" style="max-width:200px"><button class="btn" id="oadds" type="button">+ Semi-final</button><button class="btn" id="oaddf" type="button">+ Grand final</button><button class="btn" id="odel" type="button">Delete tab</button></div>
       <div id="oqwrap" class="btns" style="margin:0 0 10px;align-items:center"><label for="oq" style="margin:0">Qualifiers (Q)</label><input type="number" id="oq" min="1" max="250" style="width:90px"></div>
       <div id="omwrap" class="btns" style="margin:0 0 10px;align-items:center"><label for="omodel" style="margin:0">Odds model</label><select id="omodel" style="width:auto"><option value="soft">Inflated (softmax)</option><option value="prop">Proportional</option></select><label for="ok" style="margin:0">Inflation k</label><input type="number" id="ok" min="0" max="10" step="any" style="width:90px"></div>
@@ -1056,6 +1059,14 @@ if(!user){CL.on=false;authShow();return}
 if(CL.on||BOOTING)return;BOOTING=true;
 loadProfile().then(function(){CL.u=PR.name;CL.t="fb";return startCloud()}).catch(function(e){
 if(e&&e.noprofile){try{fa.signOut()}catch(x){}authShow(e.message)}else authShow(e&&e.auth?"":(e&&e.message)||"")}).then(function(){BOOTING=false})})})();
+</script>
+<script>
+(function(){var st=document.querySelector(".stick");if(!st)return;
+function u(){document.documentElement.style.setProperty("--stickh",st.offsetHeight+"px")}
+u();window.addEventListener("resize",u);window.addEventListener("load",u);
+if(window.ResizeObserver)new ResizeObserver(u).observe(st);
+document.addEventListener("click",function(){setTimeout(function(){u();var a=document.querySelector("#secTabs .btn.on"),c=document.getElementById("secTabs");if(a&&c&&c.scrollWidth>c.clientWidth)c.scrollLeft=a.offsetLeft-(c.clientWidth-a.offsetWidth)/2},60)});
+})();
 </script>
 </body>
 </html>
