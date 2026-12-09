@@ -285,8 +285,8 @@ details.fold[open]>summary{margin-bottom:10px}
     </div>
     <div class="panel" id="annPanel" style="margin-top:14px">
       <h2>Qualifier announcement</h2>
-      <details class="fold"><summary>How it works</summary><p class="hint" style="margin:0">First square = Q (qualified), the rest are NQ. Red square = exclude the country completely (it is never drawn, even if it is ticked as Q). “Draw 3” shows 3 random countries that were not drawn yet and one of them is always a Q (the other two are random). Click a country to reveal if it qualified. “Reset” brings everyone back.</p></details>
-      <div class="btns" style="margin:0 0 6px"><button class="btn" id="qclear" type="button">Clear all Q</button><button class="btn" id="qxclr" type="button">Clear exclusions</button></div>
+      <details class="fold"><summary>How it works</summary><p class="hint" style="margin:0">On a Semi-final page the Q ticks are filled automatically with the top Q countries of the Combined result (Q is set in “Who takes part in”) and update when the votes change; you can still tick or untick any country by hand, and “Q from results” goes back to the automatic list. First square = Q (qualified), the rest are NQ. Red square = exclude the country completely (it is never drawn, even if it is ticked as Q). “Draw 3” shows 3 random countries that were not drawn yet and one of them is always a Q (the other two are random). Click a country to reveal if it qualified. “Reset” brings everyone back.</p></details>
+      <div class="btns" style="margin:0 0 6px"><button class="btn" id="qclear" type="button">Clear all Q</button><button class="btn" id="qfromres" type="button">Q from results</button><button class="btn" id="qxclr" type="button">Clear exclusions</button></div>
       <div id="qlist" style="margin-bottom:10px"></div>
       <label class="vchk" style="margin:0 0 8px"><input type="checkbox" id="qauto" checked> Reset automatically on every draw</label>
       <div class="btns"><button class="btn main" id="qdraw" type="button">Draw 3</button><button class="btn" id="qrev" type="button">Reveal all</button><button class="btn" id="qreset" type="button">Reset</button></div>
@@ -334,7 +334,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp
 function load(){try{var r=localStorage.getItem(KEY);if(r){var s=JSON.parse(r);if(s&&s.names&&s.jury){if(!s.v3){var e0=mm(s);s.jury=s.names.map(function(){var a=[];for(var i=0;i<e0;i++)a.push(-1);return a});s.v3=true;s.saved=false}ensureGrids(s);ensurePages(s);ensureMaster(s);ensureTheme(s);return s}}}catch(e){}
 var s={title:"Scoreboard",c1:"#ff7a18",c2:"#e91e63",themeV:1,mode:"auto",scale:PTS.slice(),saved:false,v3:true,names:DEF.slice()};gen(s);ensureGrids(s);ensurePages(s);ensureMaster(s);ensureTheme(s);return s}
 function newState(){var s={title:"Scoreboard",c1:"#ff7a18",c2:"#e91e63",themeV:1,mode:"auto",scale:PTS.slice(),saved:false,v3:true,names:DEF.slice()};gen(s);ensureGrids(s);ensurePages(s);ensureMaster(s);ensureTheme(s);return s}
-function save(){commitGrid();if(typeof autoFinal==="function")autoFinal(false);if(CL&&CL.on){cloudDirty();return}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){commitGrid();if(typeof autoFinal==="function")autoFinal(false);if(typeof syncQual==="function"&&syncQual())renderAnn();if(CL&&CL.on){cloudDirty();return}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function mm(s){return Math.min(s.scale.length,s.names.length-1)}
 function gen(s,rnd){var n=s.names.length,m=mm(s),st=s.names.map(function(){return Math.random()});
 function pick(skip,mx){var o=[];for(var i=0;i<n;i++)if(i!==skip)o.push({i:i,k:st[i]+Math.random()*.7});o.sort(function(a,b){return b.k-a.k});return o.slice(0,mx).map(function(x){return x.i}).reverse()}
@@ -824,12 +824,17 @@ $("poolall").addEventListener("click",function(){poolEns();poolApply(S.master.sl
 $("poolnone").addEventListener("click",function(){poolEns();var m=$("poolmsg");m.textContent="Keeping the first 3 – at least 3 countries have to take part.";poolApply(S.master.slice(0,3))});
 
 var annFresh=0,annJust=null;
+function qovEns(){if(!S.qov||typeof S.qov!=="object")S.qov={};if(!Array.isArray(S.qov.add))S.qov.add=[];if(!Array.isArray(S.qov.rem))S.qov.rem=[];return S.qov}
+function qAuto(){if(!isSemiPage(S.pg))return null;var t=pageTop(S.pg,pageQ(S.pg));if(!t)return null;var a={};t.forEach(function(x){a[norm(x)]=1});return a}
+function syncQual(){if(!S||!S.names||!isSemiPage(S.pg))return false;if(!Array.isArray(S.qual))S.qual=[];var a=qAuto();if(!a)return false;var o=qovEns(),nk=S.names.map(norm);
+var want=nk.filter(function(k){return(a[k]||o.add.indexOf(k)>=0)&&o.rem.indexOf(k)<0}),have=S.qual.filter(function(k){return nk.indexOf(k)>=0});
+if(want.length===have.length&&want.every(function(k){return have.indexOf(k)>=0}))return false;S.qual=want;return true}
 function annEns(){if(!S.ann||typeof S.ann!=="object"||!Array.isArray(S.ann.g)||!Array.isArray(S.ann.rv))S.ann={g:[],rv:[]};if(!Array.isArray(S.qual))S.qual=[];if(!Array.isArray(S.qx))S.qx=[];
 var nk=S.names.map(norm);S.qual=S.qual.filter(function(k){return nk.indexOf(k)>=0});S.qx=S.qx.filter(function(k){return nk.indexOf(k)>=0});
 S.ann.g=S.ann.g.map(function(g){return g.filter(function(k){return nk.indexOf(k)>=0})}).filter(function(g){return g.length});
 S.ann.rv=S.ann.rv.filter(function(k){return nk.indexOf(k)>=0});return S.ann}
 function annName(k){var n=S.names.filter(function(x){return norm(x)===k})[0];return n===undefined?k:n}
-function renderAnn(){var A=annEns(),nk=S.names.map(norm);if($("qauto"))$("qauto").checked=S.annReset!==false;
+function renderAnn(){syncQual();var A=annEns(),nk=S.names.map(norm);if($("qauto"))$("qauto").checked=S.annReset!==false;
 $("qlist").innerHTML=S.names.map(function(nm){var k=norm(nm),x=S.qx.indexOf(k)>=0;return'<label class="vchk'+(x?' qxd':'')+'"><input type="checkbox" data-q="'+esc(k)+'" title="Qualified (Q)"'+(S.qual.indexOf(k)>=0?' checked':'')+'><input type="checkbox" class="qx" data-x="'+esc(k)+'" title="Exclude from the draw"'+(x?' checked':'')+'> <i class="fl">'+fh(nm)+'</i> '+esc(dn(nm))+'</label>'}).join("");
 var act=nk.filter(function(k){return S.qx.indexOf(k)<0}),used={},nd=0;
 A.g.forEach(function(g){g.forEach(function(k){used[k]=1;if(act.indexOf(k)>=0)nd++})});
@@ -857,13 +862,15 @@ A.g.push(annShuf(best.slice()));save();annFresh=1;renderAnn()}
 $("qdraw").addEventListener("click",annDraw);$("qauto").addEventListener("change",function(){S.annReset=this.checked;save()});
 $("qrev").addEventListener("click",function(){var A=annEns(),g=A.g[A.g.length-1]||[];g.forEach(function(k){if(A.rv.indexOf(k)<0)A.rv.push(k)});save();annJust="*";renderAnn()});
 $("qreset").addEventListener("click",function(){S.ann={g:[],rv:[]};save();renderAnn()});
-$("qclear").addEventListener("click",function(){S.qual=[];save();renderAnn()});
+$("qclear").addEventListener("click",function(){S.qual=[];var a=qAuto();if(a){var o=qovEns();o.add=[];o.rem=Object.keys(a)}save();renderAnn()});
+$("qfromres").addEventListener("click",function(){var o=qovEns();o.add=[];o.rem=[];save();renderAnn()});
 $("qxclr").addEventListener("click",function(){S.qx=[];save();renderAnn()});
-$("qlist").addEventListener("change",function(e){annEns();var t=e.target,k=t.dataset.q!==undefined?t.dataset.q:t.dataset.x;if(k===undefined)return;var arr=t.dataset.q!==undefined?S.qual:S.qx,i=arr.indexOf(k);if(t.checked&&i<0)arr.push(k);else if(!t.checked&&i>=0)arr.splice(i,1);save();renderAnn()});
+$("qlist").addEventListener("change",function(e){annEns();var t=e.target,k=t.dataset.q!==undefined?t.dataset.q:t.dataset.x;if(k===undefined)return;if(t.dataset.q!==undefined){var qa=qAuto();if(qa){var o=qovEns(),ia=o.add.indexOf(k),ir=o.rem.indexOf(k);if(ia>=0)o.add.splice(ia,1);if(ir>=0)o.rem.splice(ir,1);if(t.checked&&!qa[k])o.add.push(k);if(!t.checked&&qa[k])o.rem.push(k)}}
+var arr=t.dataset.q!==undefined?S.qual:S.qx,i=arr.indexOf(k);if(t.checked&&i<0)arr.push(k);else if(!t.checked&&i>=0)arr.splice(i,1);save();renderAnn()});
 $("qres").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-qk]");if(!b)return;var A=annEns(),k=b.dataset.qk;if(A.rv.indexOf(k)<0){A.rv.push(k);annJust=k}save();renderAnn()});
-var PK=["names","scale","jury","xv","skip","grids","odds","saved","pool","out","qual","qx","ann","qn","tb"];
+var PK=["names","scale","jury","xv","skip","grids","odds","saved","pool","out","qual","qx","ann","qn","tb","qov"];
 function pgData(s,name,type){var t={names:s.names.slice(),scale:PTS.slice(),saved:false};gen(t);ensureGrids(t);
-return{qn:10,tb:[],qual:[],qx:[],ann:null,pool:t.names.slice(),out:[],names:t.names,scale:t.scale,jury:t.jury,xv:t.xv||[],skip:t.skip,grids:t.grids,odds:{sel:0,tabs:[newOdds(name,type)]},saved:false}}
+return{qn:10,tb:[],qov:{add:[],rem:[]},qual:[],qx:[],ann:null,pool:t.names.slice(),out:[],names:t.names,scale:t.scale,jury:t.jury,xv:t.xv||[],skip:t.skip,grids:t.grids,odds:{sel:0,tabs:[newOdds(name,type)]},saved:false}}
 function ensurePages(s){var df=[["Semi-final 1","semi"],["Semi-final 2","semi"],["Grand final","final"]];
 if(!Array.isArray(s.pages)||!s.pages.length){s.pages=df.map(function(x,i){return{name:x[0],d:null}});s.pg=0}
 if(!(s.pg>=0&&s.pg<s.pages.length))s.pg=0;
