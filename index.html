@@ -397,7 +397,7 @@ return{vs:vs,cell:cell,jt:jt}}
 function negAmt(g,nm){var o=g.neg||{},x=Math.abs(parseFloat(String((o.v||{})[norm(nm)]).replace(",",".")));if(!(x>0))return 0;return Math.round(o.mode==="pct"?(o.base>0?o.base:0)*x/100:x)}
 function negArr(g){return S.names.map(function(nm){return -negAmt(g,nm)})}
 function tbCmp(tb,names,tot){tb=Array.isArray(tb)?tb:[];var pr=names.map(function(n){var i=tb.indexOf(norm(n));return i<0?1e9:i});return function(a,b){return tot[b]-tot[a]||pr[a]-pr[b]||a-b}}
-function gridModel(){commitGrid();var g=S.grids[SEL],comb=VIEW==="combined",
+function gridModel(){commitGrid();var g=S.grids[SEL],comb=VIEW==="combined"||VIEW==="nq",
 jg=comb?S.grids.filter(isJury):(isNeg(g)?[]:[g]),tg=comb?S.grids.filter(isTele):[],ng=comb?S.grids.filter(isNeg):(isNeg(g)?[g]:[]),J=juryCells(jg),
 tv=tg.map(function(x){return juryCells([x]).jt}),nv=ng.map(negArr),
 tot=S.names.map(function(_,i){return J.jt[i]+tv.reduce(function(a,t){return a+t[i]},0)+nv.reduce(function(a,t){return a+t[i]},0)}),
@@ -416,7 +416,8 @@ if(c.k==="tel")return{t:String(tv[c.gi][i]),h:1,b:1};
 if(c.k==="neg")return{t:nv[c.gi][i]?String(nv[c.gi][i]):"",h:1,b:1};
 return{t:String(tot[i]),h:1,b:1}})});
 var nq=ord.map(function(_,r){return false});if(isSemiPage(S.pg)&&S.names.length>pageQ(S.pg)&&tot.some(function(t){return t!==0}))nq=nq.map(function(_,r){return r>=pageQ(S.pg)});
-var ties=[],gi=0;while(gi<ord.length){var gj=gi;while(gj+1<ord.length&&tot[ord[gj+1]]===tot[ord[gi]])gj++;
+if(VIEW==="nq"){var keep=[];nq.forEach(function(v,i){if(v)keep.push(i)});rows=keep.map(function(i){return rows[i]});nq=keep.map(function(){return true})}
+var ties=[],gi=0;while(VIEW!=="nq"&&gi<ord.length){var gj=gi;while(gj+1<ord.length&&tot[ord[gj+1]]===tot[ord[gi]])gj++;
 if(gj>gi&&tot[ord[gi]]!==0)ties.push({tot:tot[ord[gi]],from:gi+1,m:ord.slice(gi,gj+1).map(function(i){return{k:norm(S.names[i]),nm:S.names[i]}})});gi=gj+1}
 return{cols:cols,rows:rows,comb:comb,nq:nq,ties:ties}}
 function gridHtml(M){var UC={rk:"cn",nm:"cp",tot:"ct",pts:"ct",jur:"cj",vot:"cv",tel:"ce",neg:"ce"},
@@ -440,7 +441,7 @@ var ks=t.m.map(function(x){return x.k}),i=ks.indexOf(k),j=i+d;if(j<0||j>=ks.leng
 if(!Array.isArray(S.tb))S.tb=[];ks.forEach(function(x){if(S.tb.indexOf(x)<0)S.tb.push(x)});
 var pos=ks.map(function(x){return S.tb.indexOf(x)}).sort(function(a,b){return a-b}),no=ks.slice();no[i]=ks[j];no[j]=ks[i];
 no.forEach(function(x,n){S.tb[pos[n]]=x});save();grid();renderPool()});
-function gridTitle(){var g=S.grids[SEL],pn=(S.pages&&S.pages[S.pg]&&S.pages[S.pg].name)||"",lb=VIEW==="combined"?"Combined":(isTele(g)?"Televoting":isNeg(g)?"Minus points":"Jury voting");
+function gridTitle(){var g=S.grids[SEL],pn=(S.pages&&S.pages[S.pg]&&S.pages[S.pg].name)||"",lb=VIEW==="nq"?"NQ":VIEW==="combined"?"Combined":(isTele(g)?"Televoting":isNeg(g)?"Minus points":"Jury voting");
 return S.title+(pn?" | "+pn:" |")+" - "+lb}
 function grid(){$("gtitle").textContent=gridTitle();var M=gridModel();$("grid").innerHTML=gridHtml(M);renderTies(M);$("gridPanel").classList.remove("hide");sizeGrid()}
 function sizeGrid(){var g=$("grid"),t=g.querySelector("table");if(!t)return;var av=g.clientWidth||900,U={cn:1.15,cp:6.2,ct:2,cj:1.55,ce:1.55,cv:1,cg:2},cols=[].slice.call(t.querySelectorAll("col")),u=0,R=Math.round;
@@ -614,7 +615,7 @@ hd=M.cols.map(function(c){var fg=c.k==="vot"&&c.f&&!c.im,vt=c.k==="vot"&&(!c.f||
 withFonts(allFlags(),function(){var vfs=R(cw*.42),mc=document.createElement("canvas").getContext("2d"),mw=0;mc.font='800 '+vfs+'px '+FF;
 M.cols.forEach(function(c){if(c.k==="vot"&&(!c.f||c.im))mw=Math.max(mw,mc.measureText(c.t).width+(c.im?Math.round(cw*.8)+8:0))});
 var hh=Math.max(R(cw*1.13),Math.ceil(mw)+18);
-savePng(drawTable(Object.assign({},pal(),{title:gridTitle(),w:w,hh:hh,rh:cw,fs:R(cw*.5),nfs:R(cw*.58),vfs:vfs,hdr:hd,rows:M.rows,nq:M.nq})),M.comb?"voting-grid-combined.png":"voting-grid.png")})}
+savePng(drawTable(Object.assign({},pal(),{title:gridTitle(),w:w,hh:hh,rh:cw,fs:R(cw*.5),nfs:R(cw*.58),vfs:vfs,hdr:hd,rows:M.rows,nq:M.nq})),VIEW==="nq"?"voting-grid-nq.png":M.comb?"voting-grid-combined.png":"voting-grid.png")})}
 $("gpng").addEventListener("click",gridPng);
 $("dlProj").addEventListener("click",function(){commitGrid();var j=JSON.stringify(S);if(DL)DL.save({filename:"scoreboard-project.json",data:j}).catch(function(){});else{$("pasteJ").value=j;$("lmsg").textContent="Copy this text and save it as a .json file (e.g. in Notepad)."}});
 function loadProject(txt){var m=$("lmsg");try{var o=JSON.parse(txt);if(!o||!Array.isArray(o.names)||o.names.length<3)throw 0;var n=o.names.length;
@@ -641,11 +642,11 @@ if(!Array.isArray(g.xv))g.xv=[];if(!Array.isArray(g.skip))g.skip=(g.type==="tele
 var g=s.grids[0];s.scale=g.scale;s.jury=g.jury;s.xv=g.xv;s.skip=g.skip;delete s.useTele;delete s.tele}
 function commitGrid(){var g=S.grids&&S.grids[SEL];if(!g)return;g.scale=S.scale;g.jury=S.jury;g.xv=S.xv;g.skip=S.skip}
 function loadGrid(i){SEL=i;var g=S.grids[i];S.scale=g.scale;S.jury=g.jury;S.xv=g.xv;S.skip=g.skip}
-function renderTabs(){var h=S.grids.map(function(g,i){return'<button class="btn'+(VIEW==="grid"&&i===SEL?" main":"")+'" type="button" data-g="'+i+'">'+esc(g.name)+'</button>'}).join("")+'<button class="btn'+(VIEW==="combined"?" main":"")+'" type="button" data-g="c">Combined</button>';
+function renderTabs(){var h=S.grids.map(function(g,i){return'<button class="btn'+(VIEW==="grid"&&i===SEL?" main":"")+'" type="button" data-g="'+i+'">'+esc(g.name)+'</button>'}).join("")+'<button class="btn'+(VIEW==="combined"?" main":"")+'" type="button" data-g="c">Combined</button>'+(isSemiPage(S.pg)?'<button class="btn'+(VIEW==="nq"?" main":"")+'" type="button" data-g="n">NQ</button>':"");
 $("gtabs").innerHTML=h;$("gtabs2").innerHTML=h}
 function swapAnim(){var g=$("grid");g.classList.remove("swap");[].slice.call(g.querySelectorAll("tbody tr")).forEach(function(r,i){r.style.setProperty("--i",Math.min(i,28))});void g.offsetWidth;g.classList.add("swap");clearTimeout(swapAnim.t);swapAnim.t=setTimeout(function(){g.classList.remove("swap")},1400)}
 function syncGrid(){$("scale").value=S.scale.join(", ");$("gname").value=S.grids[SEL].name;fillVoters();renderTabs();if(S.saved){grid();swapAnim()}}
-function pickTab(e){var b=e.target.closest&&e.target.closest("button[data-g]");if(!b)return;commitGrid();var v=b.dataset.g;if(v==="c")VIEW="combined";else{VIEW="grid";loadGrid(+v)}save();syncGrid()}
+function pickTab(e){var b=e.target.closest&&e.target.closest("button[data-g]");if(!b)return;commitGrid();var v=b.dataset.g;if(v==="c")VIEW="combined";else if(v==="n")VIEW="nq";else{VIEW="grid";loadGrid(+v)}save();syncGrid()}
 $("gtabs").addEventListener("click",pickTab);$("gtabs2").addEventListener("click",pickTab);
 $("gname").addEventListener("input",function(){S.grids[SEL].name=this.value.slice(0,24)||("Grid "+(SEL+1));save();renderTabs();if(S.saved)grid()});
 function addGrid(type){if(S.grids.length>=8){alert("Maximum 8 grids.");return}commitGrid();var c=S.grids.filter(function(g){return g.type===type}).length,nm=type==="tele"?"Tele"+(c?" "+(c+1):""):type==="neg"?"Minus"+(c?" "+(c+1):""):"Grid "+(S.grids.length+1);S.grids.push(newGrid(S,nm,type));VIEW="grid";loadGrid(S.grids.length-1);save();syncGrid()}
