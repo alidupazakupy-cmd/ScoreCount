@@ -162,6 +162,8 @@ details.fold[open]>summary{margin-bottom:10px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .sub{font-size:.95rem;font-weight:800;margin:16px 0 8px;color:var(--c1)}
 .vchk{display:inline-flex;align-items:center;gap:4px;margin:0 12px 6px 0;color:var(--ink);font-size:.9rem}
+.fgs{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.14em;line-height:1}
+.fgs .fl{display:block}
 </style>
 </head>
 <body>
@@ -228,7 +230,11 @@ details.fold[open]>summary{margin-bottom:10px}
           <div id="vparts" style="margin-bottom:6px"></div>
           <label for="xvname" style="margin-top:8px">Extra voters (not participants)</label>
           <div class="btns" style="margin:0 0 6px"><input type="text" id="xvname" maxlength="30" placeholder="Voter name" style="max-width:220px"><button class="btn" id="xvadd" type="button">Add voter</button></div>
-          <div id="xvlist"></div></details>
+          <div id="xvlist"></div>
+          <label style="margin-top:12px">Voter groups (2 countries vote together as one)</label>
+          <div class="btns" style="margin:0 0 6px"><select id="vg1" aria-label="First country" style="flex:1;min-width:120px"></select><select id="vg2" aria-label="Second country" style="flex:1;min-width:120px"></select><button class="btn" id="vgadd" type="button">Group</button></div>
+          <div id="vglist"></div>
+          <p class="hint" style="margin:6px 0 0">A group gives one top and is one column in the grid. Both countries must be ticked as voters above; they still receive points separately.</p></details>
         <div class="sub">Enter votes</div>
         <label for="voter">Voter</label>
         <select id="voter"></select>
@@ -342,7 +348,15 @@ function empty(mx){var e=[];for(var q=0;q<mx;q++)e.push(-1);return e}
 s.jury=s.names.map(function(_,v){return rnd?pick(v,m):empty(m)});
 s.xv=(s.xv||[]).map(function(x){var mx=Math.min(s.scale.length,n);return{name:x.name,votes:rnd?pick(-1,mx):empty(mx)}});
 if(!Array.isArray(s.skip))s.skip=[]}
-function voters(g){var out=[];S.names.forEach(function(nm,i){if((g.skip||[]).indexOf(norm(nm))<0)out.push({name:nm,p:i,row:(g.jury||[])[i]||[]})});(g.xv||[]).forEach(function(x,j){out.push({name:x.name,p:-1,x:j,row:x.votes||[]})});return out}
+function gvg(g){return(g===S?(S.grids[SEL]||{}).vg:g.vg)||[]}
+function voters(g){var out=[],sk=g.skip||[],ix={},gm={},sec={};
+S.names.forEach(function(nm,i){ix[norm(nm)]=i});
+gvg(g).forEach(function(pr){var a=ix[pr[0]],b=ix[pr[1]];if(a===undefined||b===undefined||a===b||sk.indexOf(pr[0])>=0||sk.indexOf(pr[1])>=0||(a in gm)||(b in gm)||(a in sec)||(b in sec))return;gm[a]=b;sec[b]=1});
+S.names.forEach(function(nm,i){if(i in sec)return;
+if(i in gm){var b=gm[i];out.push({name:nm+" + "+S.names[b],p:i,ps:[i,b],gn:[nm,S.names[b]],row:(g.jury||[])[i]||[]});return}
+if(sk.indexOf(norm(nm))<0)out.push({name:nm,p:i,row:(g.jury||[])[i]||[]})});
+(g.xv||[]).forEach(function(x,j){out.push({name:x.name,p:-1,x:j,row:x.votes||[]})});return out}
+function vmv(g,vo){return Math.min(g.scale.length,S.names.length-(vo.ps?vo.ps.length:(vo.p<0?0:1)))}
 function vm(g,extra){return Math.min(g.scale.length,S.names.length-(extra?0:1))}
 function ensureTheme(s){if(!s.themeV){if(String(s.c1).toLowerCase()==="#e6007e"&&String(s.c2).toLowerCase()==="#00a6d6"){s.c1="#ff7a18";s.c2="#e91e63"}s.themeV=1}if(s.mode!=="light"&&s.mode!=="dark")s.mode="auto"}
 function rgbOf(h){var q=parseInt(String(h).slice(1),16);return[(q>>16)&255,(q>>8)&255,q&255]}
@@ -359,12 +373,12 @@ function fillVoters(){var v=$("voter"),cur=+v.value||0,vs=voters(S);
 v.innerHTML=vs.length?vs.map(function(o,i){return'<option value="'+i+'">'+esc(dn(o.name))+(o.p<0?' (extra)':'')+'</option>'}).join(""):'<option value="">– no voters –</option>';
 if(vs.length)v.value=Math.min(cur,vs.length-1);fillVoterUI();fillSlots();negUI()}
 function fillVoterUI(){$("vparts").innerHTML=S.names.map(function(nm,i){return'<label class="vchk"><input type="checkbox" data-p="'+i+'"'+(S.skip.indexOf(norm(nm))<0?' checked':'')+'> <i class="fl">'+fh(nm)+'</i> '+esc(dn(nm))+'</label>'}).join("");
-$("xvlist").innerHTML=S.xv.length?S.xv.map(function(x,j){return'<span class="vchk"><i class="fl">'+fh(x.name)+'</i> '+esc(x.name)+' <button class="btn" type="button" data-xd="'+j+'" aria-label="Remove voter '+esc(x.name)+'" style="padding:2px 8px">✕</button></span>'}).join(""):'<span class="hint">No extra voters yet.</span>';renderImgs()}
+$("xvlist").innerHTML=S.xv.length?S.xv.map(function(x,j){return'<span class="vchk"><i class="fl">'+fh(x.name)+'</i> '+esc(x.name)+' <button class="btn" type="button" data-xd="'+j+'" aria-label="Remove voter '+esc(x.name)+'" style="padding:2px 8px">✕</button></span>'}).join(""):'<span class="hint">No extra voters yet.</span>';renderImgs();fillVG()}
 function fillSlots(){var vs=voters(S),vo=vs[+$("voter").value];
 if(!vo){$("slots").innerHTML='<p class="hint">No voters in this grid. Tick a participant above or add an extra voter.</p>';return}
-var m=vm(S,vo.p<0),ps=S.scale.slice(S.scale.length-m),h="";
+var m=vmv(S,vo),ps=S.scale.slice(S.scale.length-m),h="";
 for(var k=m-1;k>=0;k--){h+='<div class="slot"><b>'+(S.grids[SEL].type==="neg"?"−":"")+ps[k]+' pts</b><select data-k="'+k+'" aria-label="'+ps[k]+' points">';
-h+='<option value="-1">–</option>';S.names.forEach(function(n,i){if(i!==vo.p)h+='<option value="'+i+'"'+(vo.row[k]===i?" selected":"")+'>'+esc(dn(n))+'</option>'});h+="</select></div>"}
+h+='<option value="-1">–</option>';S.names.forEach(function(n,i){if(vo.ps?vo.ps.indexOf(i)<0:i!==vo.p)h+='<option value="'+i+'"'+(vo.row[k]===i?" selected":"")+'>'+esc(dn(n))+'</option>'});h+="</select></div>"}
 $("slots").innerHTML=h}
 $("slots").addEventListener("change",function(e){var t=e.target,k=+t.dataset.k,vo=voters(S)[+$("voter").value];if(!vo)return;var j=vo.row,nv=+t.value,o=j.indexOf(nv);
 if(nv>-1&&o>-1&&o!==k)j[o]=j[k];j[k]=nv;save();fillSlots();if(S.saved)grid()});
@@ -377,6 +391,16 @@ if(S.xv.some(function(x){return norm(x.name)===norm(nm)})){alert("There is alrea
 var row=[];for(var q=0;q<Math.min(S.scale.length,S.names.length);q++)row.push(-1);S.xv.push({name:nm,votes:row});inp.value="";save();fillVoters();$("voter").value=voters(S).length-1;fillSlots();if(S.saved)grid()}
 $("xvadd").addEventListener("click",addXv);$("xvname").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addXv()}});
 $("xvlist").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-xd]");if(!b)return;S.xv.splice(+b.dataset.xd,1);save();fillVoters();if(S.saved)grid()});
+function fillVG(){var g=S.grids[SEL],o=S.names.map(function(n,i){return'<option value="'+i+'">'+esc(dn(n))+'</option>'}).join(""),a=$("vg1"),b=$("vg2"),va=a.value,vb=b.value;
+a.innerHTML=o;b.innerHTML=o;a.value=(va!==""&&+va<S.names.length)?va:"0";b.value=(vb!==""&&+vb<S.names.length)?vb:(S.names.length>1?"1":"0");
+function nm(k){var n=S.names.filter(function(x){return norm(x)===k})[0];return n===undefined?k:n}
+var vg=g.vg||[];$("vglist").innerHTML=vg.length?vg.map(function(p,j){return'<span class="vchk"><i class="fl">'+fh(nm(p[0]))+'</i><i class="fl">'+fh(nm(p[1]))+'</i> '+esc(dn(nm(p[0])))+' + '+esc(dn(nm(p[1])))+' <button class="btn" type="button" data-vgd="'+j+'" aria-label="Remove group" style="padding:2px 8px">✕</button></span>'}).join(""):'<span class="hint">No groups yet.</span>'}
+$("vgadd").addEventListener("click",function(){var g=S.grids[SEL],a=+$("vg1").value,b=+$("vg2").value;
+if(a===b){alert("Pick two different countries.");return}
+var ka=norm(S.names[a]),kb=norm(S.names[b]);if(!Array.isArray(g.vg))g.vg=[];
+if(g.vg.some(function(p){return p.indexOf(ka)>=0||p.indexOf(kb)>=0})){alert("One of these countries is already in a group in this grid.");return}
+g.vg.push([ka,kb]);save();fillVoters();if(S.saved)grid()});
+$("vglist").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-vgd]");if(!b)return;S.grids[SEL].vg.splice(+b.dataset.vgd,1);save();fillVoters();if(S.saved)grid()});
 $("voter").addEventListener("change",fillSlots);
 ["title","c1","c2"].forEach(function(id){$(id).addEventListener("input",function(){S[id]=$(id).value;applyTheme();save()})});
 $("apply").addEventListener("click",function(){var n=$("names").value.split("\n").map(function(x){return x.trim()}).filter(Boolean).slice(0,MAXN);
@@ -388,10 +412,10 @@ if(!a.length){$("scale").value=S.scale.join(", ");return}
 S.scale=a;gen(S);save();fillSlots();$("scale").value=a.join(", ");if(S.saved)grid()});
 $("saveV").addEventListener("click",function(){S.saved=true;save();grid();$("gridPanel").scrollIntoView({behavior:"smooth"})});
 function juryCells(gs,sg){sg=sg||1;var n=S.names.length,vs=[],ix={},cell={},jt=S.names.map(function(){return 0});
-gs.forEach(function(g){voters(g).forEach(function(vo){var key=vo.p>=0?"p"+vo.p:"x"+norm(vo.name);
-if(!(key in ix)){ix[key]=vs.length;vs.push({key:key,name:vo.name,p:vo.p});cell[key]=S.names.map(function(){return 0})}
-var m=vm(g,vo.p<0),ps=g.scale.slice(g.scale.length-m);
-vo.row.forEach(function(t,k){if(t>=0&&t<n&&ps[k]&&t!==vo.p){cell[key][t]+=sg*ps[k];jt[t]+=sg*ps[k]}})})});
+gs.forEach(function(g){voters(g).forEach(function(vo){var key=vo.ps?"g"+vo.ps.join("_"):vo.p>=0?"p"+vo.p:"x"+norm(vo.name);
+if(!(key in ix)){ix[key]=vs.length;vs.push({key:key,name:vo.name,p:vo.p,ps:vo.ps,gn:vo.gn});cell[key]=S.names.map(function(){return 0})}
+var m=vmv(g,vo),ps=g.scale.slice(g.scale.length-m);
+vo.row.forEach(function(t,k){if(t>=0&&t<n&&ps[k]&&(vo.ps?vo.ps.indexOf(t)<0:t!==vo.p)){cell[key][t]+=sg*ps[k];jt[t]+=sg*ps[k]}})})});
 vs=vs.map(function(v,i){return{v:v,i:i}}).sort(function(a,b){return((a.v.p<0)-(b.v.p<0))||(a.v.p>=0?a.v.p-b.v.p:a.i-b.i)}).map(function(x){return x.v});
 return{vs:vs,cell:cell,jt:jt}}
 function negAmt(g,nm){var o=g.neg||{},x=Math.abs(parseFloat(String((o.v||{})[norm(nm)]).replace(",",".")));if(!(x>0))return 0;return Math.round(o.mode==="pct"?(o.base>0?o.base:0)*x/100:x)}
@@ -404,13 +428,13 @@ tot=S.names.map(function(_,i){return J.jt[i]+tv.reduce(function(a,t){return a+t[
 ord=S.names.map(function(_,i){return i}).sort(tbCmp(S.tb,S.names,tot)),
 cols=[{k:"rk",t:"#"},{k:"nm",t:"Participant"},{k:"tot",t:"Total"}];
 if(comb&&jg.length&&(tg.length||ng.length))cols.push({k:"jur",t:"Jury"});
-J.vs.forEach(function(vo){cols.push({k:"vot",key:vo.key,p:vo.p,t:dn(vo.name),f:fl(vo.name),fh:fh(vo.name),im:INM(vo.name)})});
+J.vs.forEach(function(vo){cols.push({k:"vot",key:vo.key,p:vo.p,ps:vo.ps,gn:vo.gn,t:dn(vo.name),f:vo.gn?"1":fl(vo.name),fh:vo.gn?"":fh(vo.name),im:INM(vo.name)})});
 tg.forEach(function(x,gi){cols.push({k:"tel",gi:gi,t:x.name})});
 ng.forEach(function(x,gi){cols.push({k:"neg",gi:gi,t:x.name})});
 var rows=ord.map(function(i,r){return cols.map(function(c){
 if(c.k==="rk")return{t:String(r+1),h:1};
 if(c.k==="nm")return{l:1,f:fl(S.names[i]),fh:fh(S.names[i]),t:dn(S.names[i])};
-if(c.k==="vot")return c.p===i?{self:1}:{t:J.cell[c.key][i]?String(J.cell[c.key][i]):""};
+if(c.k==="vot")return(c.ps?c.ps.indexOf(i)>=0:c.p===i)?{self:1}:{t:J.cell[c.key][i]?String(J.cell[c.key][i]):""};
 if(c.k==="jur")return{t:String(J.jt[i]),h:1,b:1};
 if(c.k==="tel")return{t:String(tv[c.gi][i]),h:1,b:1};
 if(c.k==="neg")return{t:nv[c.gi][i]?String(nv[c.gi][i]):"",h:1,b:1};
@@ -422,7 +446,7 @@ if(gj>gi&&tot[ord[gi]]!==0)ties.push({tot:tot[ord[gi]],from:gi+1,m:ord.slice(gi,
 return{cols:cols,rows:rows,comb:comb,nq:nq,ties:ties}}
 function gridHtml(M){var UC={rk:"cn",nm:"cp",tot:"ct",pts:"ct",jur:"cj",vot:"cv",tel:"ce",neg:"ce"},
 h='<table><colgroup>'+M.cols.map(function(c){return'<col class="'+UC[c.k]+'">'}).join("")+'</colgroup><thead><tr>';
-M.cols.forEach(function(c){if(c.k==="vot"&&c.f&&!c.im)h+='<th class="fg" title="'+esc(c.t)+'"><i class="fl">'+c.fh+'</i></th>';else if(c.k==="vot")h+='<th class="v" title="'+esc(c.t)+'"><span>'+esc(c.t)+'</span>'+(c.im?'<i class="fl">'+c.fh+'</i>':'')+'</th>';
+M.cols.forEach(function(c){if(c.k==="vot"&&c.gn)h+='<th class="fg" title="'+esc(c.t)+'"><span class="fgs">'+c.gn.map(function(n){return'<i class="fl">'+(fh(n)||esc(n))+'</i>'}).join("")+'</span></th>';else if(c.k==="vot"&&c.f&&!c.im)h+='<th class="fg" title="'+esc(c.t)+'"><i class="fl">'+c.fh+'</i></th>';else if(c.k==="vot")h+='<th class="v" title="'+esc(c.t)+'"><span>'+esc(c.t)+'</span>'+(c.im?'<i class="fl">'+c.fh+'</i>':'')+'</th>';
 else h+='<th'+(c.k==="rk"||c.k==="nm"?'':' class="b"')+'>'+esc(c.t)+'</th>'});
 h+='</tr></thead><tbody>';
 M.rows.forEach(function(row,ri){h+='<tr'+(M.nq&&M.nq[ri]?' class="nq"':'')+'>';row.forEach(function(d){
@@ -590,11 +614,13 @@ function lum(h){var q=parseInt(h.slice(1),16);return((q>>16)*299+((q>>8)&255)*58
 function pal0(){var cs=getComputedStyle(document.documentElement),g=function(k){return cs.getPropertyValue(k).trim()},ink=g("--ink")||"#111",bg=g("--bg")||"#fff",sf=g("--surface")||"#fff";
 return{ink:ink,bg:bg,line:S.gl||S.c2,self:S.gs||S.c1,head:S.gh||sf,cell:S.gb||bg,hink:S.gh?(lum(S.gh)>140?"#111":"#fff"):ink,txt:S.gb?(lum(S.gb)>140?"#111":"#fff"):ink}}
 function pal(){var o=pal0(),cb=o.cell;if(!/^#[0-9a-f]{6}$/i.test(cb))cb="#ffffff";var c=S.gnq||mix2(cb,"#e03a3a",.35);o.nqc=c;o.nqt=lum(c)>140?"#111":"#fff";return o}
+function flagAny(x,n,px,py,sz){if(NATIVE&&!CI(n)){x.font=Math.round(sz*.85)+'px '+EF;x.textBaseline="middle";x.textAlign="left";x.fillStyle="#000";x.fillText(fl(n),px,py+sz/2)}else flagImg(x,n,px,py,sz)}
 function drawTable(o){var sc=2,W=o.w.reduce(function(a,b){return a+b},0),T=o.title?64:0,k=o.fs||22,nk=o.nfs||k,H=T+o.hh+o.rows.length*o.rh,c=document.createElement("canvas");
 c.width=W*sc;c.height=H*sc;var x=c.getContext("2d");x.scale(sc,sc);x.fillStyle=o.bg;x.fillRect(0,0,W,H);
 if(o.title){x.fillStyle=o.ink;x.font='700 30px '+FF;x.textBaseline="middle";x.textAlign="left";x.fillText(o.title,14,T/2)}
 function cell(cx,cy,w,h,d,hd,nq){x.fillStyle=d.self?o.self:(nq&&!hd&&!d.h)?o.nqc:(hd||d.h)?o.head:o.cell;x.fillRect(cx,cy,w,h);x.strokeStyle=o.line;x.lineWidth=1;x.strokeRect(cx+.5,cy+.5,w-1,h-1);
 if(d.self)return;x.fillStyle=(hd||d.h)?o.hink:nq?o.nqt:o.txt;x.textBaseline="middle";var mid=cy+h/2;
+if(hd&&d.gn){var gz=Math.round(k*1.3),gp=4,gt=d.gn.length*gz+(d.gn.length-1)*gp;d.gn.forEach(function(n,i){flagAny(x,n,cx+w/2-gz/2,cy+h-gt-6+i*(gz+gp),gz)});return}
 if(d.v){var off=0;if(d.im){var z=Math.round(w*.8);flagImg(x,d.t,cx+w/2-z/2,cy+h-z-5,z);off=z+8}x.save();x.translate(cx+w/2,cy+h/2);x.rotate(-Math.PI/2);x.textAlign="left";x.font=(d.b?'800 ':'700 ')+(o.vfs||k)+'px '+FF;x.fillText(d.t||"",-h/2+9+off,0);x.restore();return}
 if(d.l){var px=cx+10;x.textAlign="left";x.textBaseline="alphabetic";if(d.f){x.font=Math.round(nk*1.3)+'px '+EF;var fm=x.measureText(d.f),fy=mid+nk*.64;if(fm&&fm.actualBoundingBoxAscent!=null&&fm.actualBoundingBoxAscent+fm.actualBoundingBoxDescent>0)fy=mid+1+(fm.actualBoundingBoxAscent-fm.actualBoundingBoxDescent)/2;if(NATIVE&&!CI(d.t))x.fillText(d.f,px,fy);else flagImg(x,d.t,px,mid-nk*.65,nk*1.3);px+=Math.round(nk*1.85)}
 x.font=(o.fs?'500 ':'600 ')+nk+'px '+FF;x.save();x.beginPath();x.rect(cx,cy,w-4,h);x.clip();x.fillText(d.t||"",px,mid+nk*.36);x.restore();return}
@@ -611,10 +637,10 @@ $("pngClose").addEventListener("click",function(){$("pngView").classList.add("hi
 function allFlags(){return S.names.map(fl).join("")}
 function gridPng(){var M=gridModel(),R=Math.round,UN={rk:1.15,nm:6.2,tot:2,pts:2,jur:1.55,vot:1,tel:1.55,neg:1.55},u=0;
 M.cols.forEach(function(c){u+=UN[c.k]});var cw=Math.max(44,Math.min(60,Math.floor(1560/u))),w=M.cols.map(function(c){return R(cw*UN[c.k])}),
-hd=M.cols.map(function(c){var fg=c.k==="vot"&&c.f&&!c.im,vt=c.k==="vot"&&(!c.f||c.im);return fg?{f:c.f,t:c.t,vf:1}:{t:c.t,b:(c.k==="rk"||c.k==="nm"||c.k==="vot")?0:1,v:vt?1:0,im:c.im?1:0}});
+hd=M.cols.map(function(c){var fg=c.k==="vot"&&c.f&&!c.im,vt=c.k==="vot"&&(!c.f||c.im);return fg?{f:c.f,t:c.t,vf:1,gn:c.gn}:{t:c.t,b:(c.k==="rk"||c.k==="nm"||c.k==="vot")?0:1,v:vt?1:0,im:c.im?1:0}});
 withFonts(allFlags(),function(){var vfs=R(cw*.42),mc=document.createElement("canvas").getContext("2d"),mw=0;mc.font='800 '+vfs+'px '+FF;
 M.cols.forEach(function(c){if(c.k==="vot"&&(!c.f||c.im))mw=Math.max(mw,mc.measureText(c.t).width+(c.im?Math.round(cw*.8)+8:0))});
-var hh=Math.max(R(cw*1.13),Math.ceil(mw)+18);
+var gg=0;M.cols.forEach(function(c){if(c.gn)gg=Math.max(gg,c.gn.length*Math.round(R(cw*.5)*1.3)+(c.gn.length-1)*4+14)});var hh=Math.max(R(cw*1.13),Math.ceil(mw)+18,gg);
 savePng(drawTable(Object.assign({},pal(),{title:gridTitle(),w:w,hh:hh,rh:cw,fs:R(cw*.5),nfs:R(cw*.58),vfs:vfs,hdr:hd,rows:M.rows,nq:M.nq})),VIEW==="nq"?"voting-grid-nq.png":M.comb?"voting-grid-combined.png":"voting-grid.png")})}
 $("gpng").addEventListener("click",gridPng);
 $("dlProj").addEventListener("click",function(){commitGrid();var j=JSON.stringify(S);if(DL)DL.save({filename:"scoreboard-project.json",data:j}).catch(function(){});else{$("pasteJ").value=j;$("lmsg").textContent="Copy this text and save it as a .json file (e.g. in Notepad)."}});
