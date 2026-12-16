@@ -355,7 +355,7 @@ galOf(g).forEach(function(a){var A=memRes(g,a.a),B=memRes(g,a.b);if(!A||!B)retur
 var ms=[A,B];if(ms.some(function(m){return m.p!==undefined?up[m.p]:ux[m.x]}))return;
 ms.forEach(function(m){if(m.p!==undefined)up[m.p]=1;else ux[m.x]=1});
 var ps=ms.filter(function(m){return m.p!==undefined}).map(function(m){return m.p}),rep=ms.filter(function(m){return m.p!==undefined})[0]||A,
-o={name:dn(A.name)+" + "+dn(B.name),p:rep.p!==undefined?rep.p:-1,ps:ps,al:1,ak:akOf(a),row:rep.row};
+o={m2:[A.name,B.name],name:dn(A.name)+" + "+dn(B.name),p:rep.p!==undefined?rep.p:-1,ps:ps,al:1,ak:akOf(a),row:rep.row};
 if(rep.p!==undefined)byP[rep.p]=o;else{o.x=rep.x;byX[rep.x]=o}});
 S.names.forEach(function(nm,i){if(byP[i]){out.push(byP[i]);return}if(up[i])return;if(sk.indexOf(norm(nm))<0)out.push({name:nm,p:i,row:(g.jury||[])[i]||[]})});
 (g.xv||[]).forEach(function(x,j){if(byX[j]){out.push(byX[j]);return}if(ux[j])return;out.push({name:x.name,p:-1,x:j,row:x.votes||[]})});return out}
@@ -419,7 +419,7 @@ S.scale=a;gen(S);save();fillSlots();$("scale").value=a.join(", ");if(S.saved)gri
 $("saveV").addEventListener("click",function(){S.saved=true;save();grid();$("gridPanel").scrollIntoView({behavior:"smooth"})});
 function juryCells(gs,sg){sg=sg||1;var n=S.names.length,vs=[],ix={},cell={},jt=S.names.map(function(){return 0});
 gs.forEach(function(g){voters(g).forEach(function(vo){var key=vo.al?"a"+vo.ak:vo.p>=0?"p"+vo.p:"x"+norm(vo.name);
-if(!(key in ix)){ix[key]=vs.length;vs.push({key:key,name:vo.name,p:vo.p,ps:vo.ps});cell[key]=S.names.map(function(){return 0})}
+if(!(key in ix)){ix[key]=vs.length;vs.push({key:key,name:vo.name,p:vo.p,ps:vo.ps,m2:vo.m2});cell[key]=S.names.map(function(){return 0})}
 var m=vm(g,vo.p<0),ps=g.scale.slice(g.scale.length-m);
 vo.row.forEach(function(t,k){if(t>=0&&t<n&&ps[k]&&(vo.ps||[vo.p]).indexOf(t)<0){cell[key][t]+=sg*ps[k];jt[t]+=sg*ps[k]}})})});
 vs=vs.map(function(v,i){return{v:v,i:i}}).sort(function(a,b){return((a.v.p<0)-(b.v.p<0))||(a.v.p>=0?a.v.p-b.v.p:a.i-b.i)}).map(function(x){return x.v});
@@ -434,7 +434,7 @@ tot=S.names.map(function(_,i){return J.jt[i]+tv.reduce(function(a,t){return a+t[
 ord=S.names.map(function(_,i){return i}).sort(tbCmp(S.tb,S.names,tot)),
 cols=[{k:"rk",t:"#"},{k:"nm",t:"Participant"},{k:"tot",t:"Total"}];
 if(comb&&jg.length&&(tg.length||ng.length))cols.push({k:"jur",t:"Jury"});
-J.vs.forEach(function(vo){cols.push({k:"vot",key:vo.key,p:vo.p,ps:vo.ps,t:dn(vo.name),f:fl(vo.name),fh:fh(vo.name),im:INM(vo.name)})});
+J.vs.forEach(function(vo){(function(){var two=vo.m2&&fl(vo.m2[0])&&fl(vo.m2[1]);cols.push(two?{k:"vot",key:vo.key,p:vo.p,ps:vo.ps,t:dn(vo.name),v2:vo.m2,f:fl(vo.m2[0])+fl(vo.m2[1]),fh:fh(vo.m2[0])+"<br>"+fh(vo.m2[1]),im:false}:{k:"vot",key:vo.key,p:vo.p,ps:vo.ps,t:dn(vo.name),f:fl(vo.name),fh:fh(vo.name),im:INM(vo.name)})})()});
 tg.forEach(function(x,gi){cols.push({k:"tel",gi:gi,t:x.name})});
 ng.forEach(function(x,gi){cols.push({k:"neg",gi:gi,t:x.name})});
 var rows=ord.map(function(i,r){return cols.map(function(c){
@@ -628,6 +628,7 @@ if(d.self)return;x.fillStyle=(hd||d.h)?o.hink:nq?o.nqt:o.txt;x.textBaseline="mid
 if(d.v){var off=0;if(d.im){var z=Math.round(w*.8);flagImg(x,d.t,cx+w/2-z/2,cy+h-z-5,z);off=z+8}x.save();x.translate(cx+w/2,cy+h/2);x.rotate(-Math.PI/2);x.textAlign="left";x.font=(d.b?'800 ':'700 ')+(o.vfs||k)+'px '+FF;x.fillText(d.t||"",-h/2+9+off,0);x.restore();return}
 if(d.l){var px=cx+10;x.textAlign="left";x.textBaseline="alphabetic";if(d.f){x.font=Math.round(nk*1.3)+'px '+EF;var fm=x.measureText(d.f),fy=mid+nk*.64;if(fm&&fm.actualBoundingBoxAscent!=null&&fm.actualBoundingBoxAscent+fm.actualBoundingBoxDescent>0)fy=mid+1+(fm.actualBoundingBoxAscent-fm.actualBoundingBoxDescent)/2;if(NATIVE&&!CI(d.t))x.fillText(d.f,px,fy);else flagImg(x,d.t,px,mid-nk*.65,nk*1.3);px+=Math.round(nk*1.85)}
 x.font=(o.fs?'500 ':'600 ')+nk+'px '+FF;x.save();x.beginPath();x.rect(cx,cy,w-4,h);x.clip();x.fillText(d.t||"",px,mid+nk*.36);x.restore();return}
+if(hd&&d.v2){var z2=Math.round(k*1.48),by=cy+h-Math.round(k*.95);x.textAlign="center";[d.v2[1],d.v2[0]].forEach(function(nm,q){var yc=by-q*(z2+6);if(NATIVE&&!CI(nm)){x.font=z2+'px '+EF;x.fillText(fl(nm),cx+w/2,yc)}else flagImg(x,nm,cx+w/2-z2/2,yc-z2/2,z2)});return}
 if(hd&&d.vf&&d.f&&(!NATIVE||CI(d.t))){var z=Math.round(k*1.48);flagImg(x,d.t,cx+w/2-z/2,cy+h-Math.round(k*.95)-z/2,z);return}
 x.textAlign="center";var s=d.f||d.t||"";
 if(hd&&d.f&&!/^[A-Z0-9 ]+$/.test(d.f))x.font=Math.round(k*1.48)+'px '+EF;else x.font=(d.b?'800 ':hd?'700 ':'')+k+'px '+FF;
@@ -641,10 +642,10 @@ $("pngClose").addEventListener("click",function(){$("pngView").classList.add("hi
 function allFlags(){return S.names.map(fl).join("")}
 function gridPng(){var M=gridModel(),R=Math.round,UN={rk:1.15,nm:6.2,tot:2,pts:2,jur:1.55,vot:1,tel:1.55,neg:1.55},u=0;
 M.cols.forEach(function(c){u+=UN[c.k]});var cw=Math.max(44,Math.min(60,Math.floor(1560/u))),w=M.cols.map(function(c){return R(cw*UN[c.k])}),
-hd=M.cols.map(function(c){var fg=c.k==="vot"&&c.f&&!c.im,vt=c.k==="vot"&&(!c.f||c.im);return fg?{f:c.f,t:c.t,vf:1}:{t:c.t,b:(c.k==="rk"||c.k==="nm"||c.k==="vot")?0:1,v:vt?1:0,im:c.im?1:0}});
+hd=M.cols.map(function(c){var fg=c.k==="vot"&&c.f&&!c.im,vt=c.k==="vot"&&(!c.f||c.im);return fg?{f:c.f,t:c.t,vf:1,v2:c.v2}:{t:c.t,b:(c.k==="rk"||c.k==="nm"||c.k==="vot")?0:1,v:vt?1:0,im:c.im?1:0}});
 withFonts(allFlags(),function(){var vfs=R(cw*.42),mc=document.createElement("canvas").getContext("2d"),mw=0;mc.font='800 '+vfs+'px '+FF;
 M.cols.forEach(function(c){if(c.k==="vot"&&(!c.f||c.im))mw=Math.max(mw,mc.measureText(c.t).width+(c.im?Math.round(cw*.8)+8:0))});
-var hh=Math.max(R(cw*1.13),Math.ceil(mw)+18);
+var kk=R(cw*.5),hh=Math.max(R(cw*1.13),Math.ceil(mw)+18,M.cols.some(function(c){return c.v2})?Math.round(kk*.95+1.5*Math.round(kk*1.48)+12):0);
 savePng(drawTable(Object.assign({},pal(),{title:gridTitle(),w:w,hh:hh,rh:cw,fs:R(cw*.5),nfs:R(cw*.58),vfs:vfs,hdr:hd,rows:M.rows,nq:M.nq})),VIEW==="nq"?"voting-grid-nq.png":M.comb?"voting-grid-combined.png":"voting-grid.png")})}
 $("gpng").addEventListener("click",gridPng);
 $("dlProj").addEventListener("click",function(){commitGrid();var j=JSON.stringify(S);if(DL)DL.save({filename:"scoreboard-project.json",data:j}).catch(function(){});else{$("pasteJ").value=j;$("lmsg").textContent="Copy this text and save it as a .json file (e.g. in Notepad)."}});
