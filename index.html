@@ -230,7 +230,7 @@ details.fold[open]>summary{margin-bottom:10px}
           <div class="btns" style="margin:0 0 6px"><input type="text" id="xvname" maxlength="30" placeholder="Voter name" style="max-width:220px"><button class="btn" id="xvadd" type="button">Add voter</button></div>
           <div id="xvlist"></div>
           <label style="margin-top:12px">Voting alliances</label>
-          <p class="hint" style="margin:0 0 8px">Two participants in an alliance cast ONE shared vote (one column in the grid). They stay separate entries: each one can still receive points on its own, the pair never receives points as a unit. An alliance is active only while both members are ticked as voters.</p>
+          <p class="hint" style="margin:0 0 8px">Two voters (participants or extra voters) in an alliance cast ONE shared vote (one column in the grid). Participants stay separate entries: each one can still receive points on its own, the pair never receives points as a unit. An alliance with a participant is active only while that participant is ticked as a voter.</p>
           <div class="btns" style="margin:0 0 6px"><select id="alA" aria-label="First country" style="max-width:200px"></select><select id="alB" aria-label="Second country" style="max-width:200px"></select><button class="btn" id="aladd" type="button">Merge votes</button></div>
           <div id="allist"></div></details>
         <div class="sub">Enter votes</div>
@@ -347,10 +347,18 @@ s.jury=s.names.map(function(_,v){return rnd?pick(v,m):empty(m)});
 s.xv=(s.xv||[]).map(function(x){var mx=Math.min(s.scale.length,n);return{name:x.name,votes:rnd?pick(-1,mx):empty(mx)}});
 if(!Array.isArray(s.skip))s.skip=[]}
 function galOf(g){return g===S?((S.grids&&S.grids[SEL]&&S.grids[SEL].al)||[]):(g.al||[])}
-function voters(g){var out=[],sk=g.skip||[],nk=S.names.map(norm),rep={},used={};
-galOf(g).forEach(function(a){var ia=nk.indexOf(a.a),ib=nk.indexOf(a.b);if(ia<0||ib<0||ia===ib||used[ia]||used[ib]||sk.indexOf(a.a)>=0||sk.indexOf(a.b)>=0)return;used[ia]=used[ib]=1;rep[ia]={name:dn(S.names[ia])+" + "+dn(S.names[ib]),p:ia,ps:[ia,ib],al:1,row:(g.jury||[])[ia]||[]}});
-S.names.forEach(function(nm,i){if(rep[i]){out.push(rep[i]);return}if(used[i])return;if(sk.indexOf(norm(nm))<0)out.push({name:nm,p:i,row:(g.jury||[])[i]||[]})});
-(g.xv||[]).forEach(function(x,j){out.push({name:x.name,p:-1,x:j,row:x.votes||[]})});return out}
+function akOf(a){return[a.a,a.b].sort().join("+")}
+function memRes(g,k){var xs=g.xv||[];if(String(k).indexOf("x:")===0){var q=k.slice(2);for(var j=0;j<xs.length;j++)if(norm(xs[j].name)===q)return{x:j,name:xs[j].name,row:xs[j].votes||[]};return null}
+var i=S.names.map(norm).indexOf(k);if(i<0||(g.skip||[]).indexOf(k)>=0)return null;return{p:i,name:S.names[i],row:(g.jury||[])[i]||[]}}
+function voters(g){var out=[],sk=g.skip||[],up={},ux={},byP={},byX={};
+galOf(g).forEach(function(a){var A=memRes(g,a.a),B=memRes(g,a.b);if(!A||!B)return;
+var ms=[A,B];if(ms.some(function(m){return m.p!==undefined?up[m.p]:ux[m.x]}))return;
+ms.forEach(function(m){if(m.p!==undefined)up[m.p]=1;else ux[m.x]=1});
+var ps=ms.filter(function(m){return m.p!==undefined}).map(function(m){return m.p}),rep=ms.filter(function(m){return m.p!==undefined})[0]||A,
+o={name:dn(A.name)+" + "+dn(B.name),p:rep.p!==undefined?rep.p:-1,ps:ps,al:1,ak:akOf(a),row:rep.row};
+if(rep.p!==undefined)byP[rep.p]=o;else{o.x=rep.x;byX[rep.x]=o}});
+S.names.forEach(function(nm,i){if(byP[i]){out.push(byP[i]);return}if(up[i])return;if(sk.indexOf(norm(nm))<0)out.push({name:nm,p:i,row:(g.jury||[])[i]||[]})});
+(g.xv||[]).forEach(function(x,j){if(byX[j]){out.push(byX[j]);return}if(ux[j])return;out.push({name:x.name,p:-1,x:j,row:x.votes||[]})});return out}
 function vm(g,extra){return Math.min(g.scale.length,S.names.length-(extra?0:1))}
 function ensureTheme(s){if(!s.themeV){if(String(s.c1).toLowerCase()==="#e6007e"&&String(s.c2).toLowerCase()==="#00a6d6"){s.c1="#ff7a18";s.c2="#e91e63"}s.themeV=1}if(s.mode!=="light"&&s.mode!=="dark")s.mode="auto"}
 function rgbOf(h){var q=parseInt(String(h).slice(1),16);return[(q>>16)&255,(q>>8)&255,q&255]}
@@ -364,7 +372,7 @@ r.setProperty("--ink",dk?"#f4f1f5":"#1b1620");r.setProperty("--muted",dk?"#a8a2b
 r.setProperty("--on",(lum(S.c1)+lum(S.c2))/2>165?"#1b1530":"#fff");if(S.mode==="light"||S.mode==="dark")document.documentElement.setAttribute("data-theme",S.mode);else document.documentElement.removeAttribute("data-theme");r.setProperty("--c1",S.c1);r.setProperty("--c2",S.c2);r.setProperty("--gl",S.gl||S.c2);if(S.gh)r.setProperty("--ght",lum(S.gh)>140?"#111":"#fff");else r.removeProperty("--ght");r.setProperty("--gs",S.gs||S.c1);if(S.gh)r.setProperty("--gh",S.gh);else r.removeProperty("--gh");if(S.gb){r.setProperty("--gb",S.gb);var q=parseInt(S.gb.slice(1),16),L=((q>>16)*299+((q>>8)&255)*587+(q&255)*114)/1000;r.setProperty("--gt",L>140?"#111":"#fff")}else{r.removeProperty("--gb");r.removeProperty("--gt")}$("gb").value=S.gb||r.getPropertyValue("--surface").trim();var nqb=S.gb||r.getPropertyValue("--surface").trim();if(!/^#[0-9a-f]{6}$/i.test(nqb))nqb="#ffffff";var nqc=S.gnq||mix2(nqb,"#e03a3a",.35);r.setProperty("--gnq",nqc);r.setProperty("--gnqt",lum(nqc)>140?"#111":"#fff");$("gnq").value=nqc;$("gl").value=S.gl||S.c2;$("gs").value=S.gs||S.c1;$("gh").value=S.gh||r.getPropertyValue("--surface").trim();}
 function fillSetup(){$("title").value=S.title;$("c1").value=S.c1;$("c2").value=S.c2;poolEns();$("names").value=S.master.join("\n");$("scale").value=S.scale.join(", ");fillVoters();applyFont();fillFonts();renderTabs();$("gname").value=S.grids[SEL].name;if(S.saved)grid();applyTheme();if($("dtxt"))dFill();renderTheme()}
 function fillVoters(){var v=$("voter"),cur=+v.value||0,vs=voters(S);
-v.innerHTML=vs.length?vs.map(function(o,i){return'<option value="'+i+'">'+esc(dn(o.name))+(o.p<0?' (extra)':'')+'</option>'}).join(""):'<option value="">– no voters –</option>';
+v.innerHTML=vs.length?vs.map(function(o,i){return'<option value="'+i+'">'+esc(dn(o.name))+(o.al?' (alliance)':o.p<0?' (extra)':'')+'</option>'}).join(""):'<option value="">– no voters –</option>';
 if(vs.length)v.value=Math.min(cur,vs.length-1);fillVoterUI();fillSlots();negUI()}
 function fillVoterUI(){$("vparts").innerHTML=S.names.map(function(nm,i){return'<label class="vchk"><input type="checkbox" data-p="'+i+'"'+(S.skip.indexOf(norm(nm))<0?' checked':'')+'> <i class="fl">'+fh(nm)+'</i> '+esc(dn(nm))+'</label>'}).join("");
 $("xvlist").innerHTML=S.xv.length?S.xv.map(function(x,j){return'<span class="vchk"><i class="fl">'+fh(x.name)+'</i> '+esc(x.name)+' <button class="btn" type="button" data-xd="'+j+'" aria-label="Remove voter '+esc(x.name)+'" style="padding:2px 8px">✕</button></span>'}).join(""):'<span class="hint">No extra voters yet.</span>';fillAl();renderImgs()}
@@ -384,18 +392,20 @@ function addXv(){var inp=$("xvname"),nm=inp.value.trim().slice(0,30);if(!nm)retu
 if(S.xv.some(function(x){return norm(x.name)===norm(nm)})){alert("There is already an extra voter with this name.");return}
 var row=[];for(var q=0;q<Math.min(S.scale.length,S.names.length);q++)row.push(-1);S.xv.push({name:nm,votes:row});inp.value="";save();fillVoters();$("voter").value=voters(S).length-1;fillSlots();if(S.saved)grid()}
 $("xvadd").addEventListener("click",addXv);$("xvname").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addXv()}});
-$("xvlist").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-xd]");if(!b)return;S.xv.splice(+b.dataset.xd,1);save();fillVoters();if(S.saved)grid()});
-function fillAl(){var g=S.grids[SEL];if(!g)return;if(!Array.isArray(g.al))g.al=[];var nk=S.names.map(norm),used={};g.al.forEach(function(a){used[a.a]=used[a.b]=1});
-var opts=S.names.map(function(nm){var k=norm(nm);return used[k]?"":'<option value="'+esc(k)+'">'+esc(dn(nm))+'</option>'}).join("");
+$("xvlist").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-xd]");if(!b)return;var rm="x:"+norm(S.xv[+b.dataset.xd].name);S.xv.splice(+b.dataset.xd,1);S.grids[SEL].al=(S.grids[SEL].al||[]).filter(function(a){return a.a!==rm&&a.b!==rm});save();fillVoters();if(S.saved)grid()});
+function memLbl(k){if(String(k).indexOf("x:")===0){var q=k.slice(2),x=S.xv.filter(function(x){return norm(x.name)===q})[0];return x?{n:esc(x.name)+" (extra)",f:fh(x.name)}:null}var i=S.names.map(norm).indexOf(k);return i<0?null:{n:esc(dn(S.names[i])),f:fh(S.names[i])}}
+function fillAl(){var g=S.grids[SEL];if(!g)return;if(!Array.isArray(g.al))g.al=[];var used={};g.al.forEach(function(a){used[a.a]=used[a.b]=1});
+var items=S.names.map(function(nm){return{k:norm(nm),n:esc(dn(nm))}}).concat(S.xv.map(function(x){return{k:"x:"+norm(x.name),n:esc(x.name)+" (extra)"}})).filter(function(o){return !used[o.k]});
+var opts=items.map(function(o){return'<option value="'+esc(o.k)+'">'+o.n+'</option>'}).join("");
 var A=$("alA"),B=$("alB"),ca=A.value,cb=B.value;A.innerHTML=opts;B.innerHTML=opts;if(ca)A.value=ca;if(cb)B.value=cb;if(A.value===B.value&&B.options.length>1)B.selectedIndex=(A.selectedIndex+1)%B.options.length;
-var act={};voters(S).forEach(function(v){if(v.al)act[v.ps.join("-")]=1});
-$("allist").innerHTML=g.al.length?g.al.map(function(a,j){var ia=nk.indexOf(a.a),ib=nk.indexOf(a.b),nm=function(k,i){return i<0?esc(k):esc(dn(S.names[i]))},on=ia>=0&&ib>=0&&act[ia+"-"+ib];
-return'<span class="vchk"><i class="fl">'+(ia>=0?fh(S.names[ia]):"")+'</i> '+nm(a.a,ia)+' + <i class="fl">'+(ib>=0?fh(S.names[ib]):"")+'</i> '+nm(a.b,ib)+(on?'':' <span class="hint">(inactive)</span>')+' <button class="btn" type="button" data-ald="'+j+'" aria-label="Split alliance" style="padding:2px 8px">✕</button></span>'}).join(""):'<span class="hint">No alliances in this grid.</span>'}
+var act={};voters(S).forEach(function(v){if(v.al)act[v.ak]=1});
+$("allist").innerHTML=g.al.length?g.al.map(function(a,j){var X=memLbl(a.a),Y=memLbl(a.b),on=act[akOf(a)];
+return'<span class="vchk">'+(X?'<i class="fl">'+X.f+'</i> '+X.n:esc(a.a))+' + '+(Y?'<i class="fl">'+Y.f+'</i> '+Y.n:esc(a.b))+(on?'':' <span class="hint">(inactive)</span>')+' <button class="btn" type="button" data-ald="'+j+'" aria-label="Split alliance" style="padding:2px 8px">✕</button></span>'}).join(""):'<span class="hint">No alliances in this grid.</span>'}
 $("aladd").addEventListener("click",function(){var g=S.grids[SEL];if(!Array.isArray(g.al))g.al=[];var a=$("alA").value,b=$("alB").value;
-if(!a||!b||a===b){alert("Pick two different participants.");return}
-var nk=S.names.map(norm),ia=nk.indexOf(a),ib=nk.indexOf(b);if(ia<0||ib<0)return;
-var r=S.jury[ia]||[];for(var k=0;k<r.length;k++)if(r[k]===ib)r[k]=-1;
-g.al.push({a:a,b:b});save();fillVoters();if(S.saved)grid()});
+if(!a||!b||a===b){alert("Pick two different voters.");return}
+g.al.push({a:a,b:b});var key=akOf({a:a,b:b});
+voters(S).forEach(function(v){if(v.al&&v.ak===key)for(var k=0;k<v.row.length;k++)if(v.ps.indexOf(v.row[k])>=0)v.row[k]=-1});
+save();fillVoters();if(S.saved)grid()});
 $("allist").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-ald]");if(!b)return;S.grids[SEL].al.splice(+b.dataset.ald,1);save();fillVoters();if(S.saved)grid()});
 $("voter").addEventListener("change",fillSlots);
 ["title","c1","c2"].forEach(function(id){$(id).addEventListener("input",function(){S[id]=$(id).value;applyTheme();save()})});
@@ -408,7 +418,7 @@ if(!a.length){$("scale").value=S.scale.join(", ");return}
 S.scale=a;gen(S);save();fillSlots();$("scale").value=a.join(", ");if(S.saved)grid()});
 $("saveV").addEventListener("click",function(){S.saved=true;save();grid();$("gridPanel").scrollIntoView({behavior:"smooth"})});
 function juryCells(gs,sg){sg=sg||1;var n=S.names.length,vs=[],ix={},cell={},jt=S.names.map(function(){return 0});
-gs.forEach(function(g){voters(g).forEach(function(vo){var key=vo.al?"a"+vo.ps.map(function(q){return norm(S.names[q])}).sort().join("+"):vo.p>=0?"p"+vo.p:"x"+norm(vo.name);
+gs.forEach(function(g){voters(g).forEach(function(vo){var key=vo.al?"a"+vo.ak:vo.p>=0?"p"+vo.p:"x"+norm(vo.name);
 if(!(key in ix)){ix[key]=vs.length;vs.push({key:key,name:vo.name,p:vo.p,ps:vo.ps});cell[key]=S.names.map(function(){return 0})}
 var m=vm(g,vo.p<0),ps=g.scale.slice(g.scale.length-m);
 vo.row.forEach(function(t,k){if(t>=0&&t<n&&ps[k]&&(vo.ps||[vo.p]).indexOf(t)<0){cell[key][t]+=sg*ps[k];jt[t]+=sg*ps[k]}})})});
